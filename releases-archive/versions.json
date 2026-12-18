@@ -1,6 +1,13 @@
 {
-  "currentVersion": "2.1.1",
+  "currentVersion": "2.1.2",
   "versions": [
+    {
+      "version": "2.1.2",
+      "tag": "v2.1.2",
+      "installer": "ShufflerPilotControl-Setup-v2.1.2.exe",
+      "releaseUrl": "https://github.com/Nirvanatistos/ShufflerPilotControl/releases/tag/v2.1.2",
+      "notes": "Novedades acumuladas por versión."
+    },
     {
       "version": "2.1.1",
       "tag": "v2.1.1",

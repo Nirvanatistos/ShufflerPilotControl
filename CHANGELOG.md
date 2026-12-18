@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 2.1.2
+
+- La ventana de novedades muestra el registro de cambios de todas las versiones instaladas en el salto, agrupado por versión.
+
 ## 2.1.1
 
 - La actualización muestra el progreso y pide mantener la aplicación abierta mientras se descarga y verifica el instalador.

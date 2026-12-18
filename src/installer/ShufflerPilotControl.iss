@@ -1,6 +1,6 @@
 ﻿; ShufflerPilotControl Installer Script (Inno Setup 6)
 #define MyAppName "ShufflerPilotControl"
-#define MyAppVersion "2.1.1"
+#define MyAppVersion "2.1.2"
 #define MyAppPublisher "Nirvanatistos"
 #define MyAppURL "https://github.com/Nirvanatistos/ShufflerPilotControl"
 #define MyAppExeName "ShufflerPilotControl.exe"
@@ -68,6 +68,7 @@ Type: filesandordirs; Name: "{app}\shuffler\plugins"
 Type: filesandordirs; Name: "{app}\shuffler\shuffler-src"
 Type: files; Name: "{app}\shuffler\message.log"
 Type: files; Name: "{app}\shuffler\ccp-boot.lua"
+Type: files; Name: "{app}\config\update-from.txt"
 Type: dirifempty; Name: "{app}\config"
 Type: dirifempty; Name: "{app}\shuffler\games"
 Type: dirifempty; Name: "{app}\shuffler"
@@ -76,6 +77,7 @@ Type: dirifempty; Name: "{app}"
 [Code]
 var
   InstallBizHawk: Boolean;
+  PreviousAppVersion: String;
 
 function NeedsBizHawk: Boolean;
 begin
@@ -85,6 +87,8 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
+  PreviousAppVersion := '';
+  GetVersionNumbersString(ExpandConstant('{app}\{#MyAppExeName}'), PreviousAppVersion);
   InstallBizHawk := not FileExists(ExpandConstant('{app}\BizHawk\EmuHawk.exe'));
   if not InstallBizHawk then
     Exit;
@@ -96,6 +100,13 @@ begin
   except
     Result := 'No se pudo descargar y verificar BizHawk. ' + GetExceptionMessage;
   end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and (PreviousAppVersion <> '') and
+    (PreviousAppVersion <> '{#MyAppVersion}.0') then
+    SaveStringToFile(ExpandConstant('{app}\config\update-from.txt'), PreviousAppVersion, False);
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

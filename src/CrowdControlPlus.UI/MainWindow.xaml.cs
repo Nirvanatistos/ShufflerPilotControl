@@ -84,9 +84,28 @@ public partial class MainWindow : Window
         _isInitializing = false;
         _statusTimer.Start();
 
-        if (App.ShowChangelogOnStart)
+        var updateMarker = Path.Combine(_store.ConfigDir, "update-from.txt");
+        var previousVersion = _cfg.LastSeenVersion;
+        var showNotes = App.ShowChangelogOnStart;
+        try
         {
-            ShowPostUpdateChangelog();
+            if (File.Exists(updateMarker))
+            {
+                previousVersion = File.ReadAllText(updateMarker).Trim();
+                File.Delete(updateMarker);
+                showNotes = true;
+            }
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        if (_cfg.LastSeenVersion != CurrentVersion)
+        {
+            _cfg.LastSeenVersion = CurrentVersion;
+            _store.SaveConfig(_cfg);
+        }
+        if (showNotes)
+        {
+            ShowPostUpdateChangelog(previousVersion);
         }
         else if (_cfg.AutoCheckUpdates)
         {
@@ -1219,13 +1238,39 @@ public partial class MainWindow : Window
         return dialog;
     }
 
-    private void ShowPostUpdateChangelog()
+    private void ShowPostUpdateChangelog(string previousVersion)
     {
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("CHANGELOG.md");
         if (stream == null) return;
         using var reader = new StreamReader(stream);
-        var notes = reader.ReadToEnd().Replace("\r", "").Split("\n## ")
-            .Skip(1).FirstOrDefault(section => section.StartsWith($"{CurrentVersion}\n", StringComparison.Ordinal));
+        var current = Version.Parse(CurrentVersion);
+        Version? previous = Version.TryParse(previousVersion, out var parsed)
+            ? new Version(parsed.Major, parsed.Minor, Math.Max(0, parsed.Build)) : null;
+        var timeline = reader.ReadToEnd().Replace("\r", "").Split("\n## ").Skip(1);
+        var changes = new StackPanel();
+        foreach (var entry in timeline)
+        {
+            var lines = entry.Split('\n');
+            var heading = lines[0].Split(' ', 2)[0];
+            if (!Version.TryParse(heading, out var version) || version > current ||
+                (version != current && (previous == null || version <= previous)))
+                continue;
+
+            changes.Children.Add(new TextBlock
+            {
+                Text = $"Versión {heading}", FontWeight = FontWeights.SemiBold, FontSize = 15,
+                Margin = new Thickness(0, 0, 0, 5)
+            });
+            foreach (var line in lines.Skip(1).Where(line => !string.IsNullOrWhiteSpace(line)))
+            {
+                changes.Children.Add(new TextBlock
+                {
+                    Text = line.StartsWith("- ", StringComparison.Ordinal) ? "• " + line[2..] : line,
+                    TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6)
+                });
+            }
+            changes.Children.Add(new Border { Height = 12 });
+        }
         var panel = new DockPanel { Margin = new Thickness(24), LastChildFill = true };
         var title = new TextBlock
         {
@@ -1241,16 +1286,12 @@ public partial class MainWindow : Window
         };
         DockPanel.SetDock(close, Dock.Bottom);
         panel.Children.Add(close);
-        var text = new TextBlock
+        panel.Children.Add(new ScrollViewer
         {
-            Text = notes == null ? "La versión se instaló correctamente." :
-                string.Join(Environment.NewLine, notes.Split('\n').Skip(1).Select(line => line.StartsWith("- ") ? "• " + line[2..] : line)).Trim(),
-            TextWrapping = TextWrapping.Wrap,
-            LineHeight = 22
-        };
-        panel.Children.Add(new ScrollViewer { Content = text, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+            Content = changes, VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+        });
         var dialog = CreateUpdateDialog(this, "Actualización completada", panel);
-        dialog.Height = 345;
+        dialog.Height = Math.Min(460, SystemParameters.WorkArea.Height - 40);
         close.Click += (_, _) => dialog.Close();
         dialog.ShowDialog();
     }
