@@ -38,6 +38,7 @@ public partial class MainWindow : Window
     private bool _isInitializing = true;
     private bool _tikTokConnected;
     private bool _embeddedSession;
+    private bool _updateInProgress;
     private bool _sessionStarted;
     private DateTime _launchTime;
     private int? _lastEffectCommand;
@@ -67,7 +68,7 @@ public partial class MainWindow : Window
         SizeChanged += (_, _) => { if (!_isInitializing) UpdatePanelVisibility(); };
     }
 
-    private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+    private void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
         _cfg = _store.LoadConfig();
         _gamesCatalog = _store.LoadGamesCatalog();
@@ -85,7 +86,7 @@ public partial class MainWindow : Window
 
         if (App.ShowChangelogOnStart)
         {
-            await ShowPostUpdateChangelogAsync();
+            ShowPostUpdateChangelog();
         }
         else if (_cfg.AutoCheckUpdates)
         {
@@ -95,6 +96,11 @@ public partial class MainWindow : Window
 
     private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        if (_updateInProgress)
+        {
+            e.Cancel = true;
+            return;
+        }
         _statusTimer.Stop();
         SaveUiToConfig();
         _tiktok.Dispose();
@@ -1141,44 +1147,112 @@ public partial class MainWindow : Window
 
     private async Task InstallReleaseAsync(GitHubReleaseInfo release)
     {
+        if (_updateInProgress) return;
         if (_bizhawk.IsRunning || _tikTokConnected)
         {
-            TxtUpdateStatus.Text = "Detén la partida y desconecta TikTok para instalar la versión.";
+            const string message = "Detén la partida y desconecta TikTok antes de actualizar.";
+            TxtUpdateStatus.Text = message;
+            MessageBox.Show(this, message, "Actualización", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
+
+        var stage = new TextBlock { Text = "Descargando el instalador…", FontSize = 16, FontWeight = FontWeights.SemiBold };
+        var bar = new ProgressBar { Height = 12, Minimum = 0, Maximum = 100, Margin = new Thickness(0, 16, 0, 10) };
+        var detail = new TextBlock
+        {
+            Text = "No cierres la aplicación. Se reiniciará automáticamente al terminar.",
+            TextWrapping = TextWrapping.Wrap
+        };
+        var panel = new StackPanel { Margin = new Thickness(24) };
+        panel.Children.Add(stage);
+        panel.Children.Add(bar);
+        panel.Children.Add(detail);
+        var owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(window => window.IsActive) ?? this;
+        var dialog = CreateUpdateDialog(owner, $"Actualizando a {release.TagName}", panel);
+        dialog.SizeToContent = SizeToContent.Height;
+
+        _updateInProgress = true;
+        dialog.Closing += (_, args) => args.Cancel = _updateInProgress;
+        dialog.Show();
+        owner.IsEnabled = false;
+        bool handedOff = false;
+        string? error = null;
         try
         {
-            ProgUpdate.Visibility = Visibility.Visible;
-            ProgUpdate.Value = 0;
-            TxtUpdateStatus.Text = $"Descargando {release.TagName}...";
-            var progress = new Progress<double>(p => ProgUpdate.Value = p);
-
+            TxtUpdateStatus.Text = $"Descargando {release.TagName}…";
+            var progress = new Progress<double>(percent =>
+            {
+                bar.Value = percent;
+                stage.Text = percent >= 100 ? "Verificando el instalador…" : $"Descargando el instalador… {percent:0}%";
+            });
             await _updater.DownloadAndInstallAsync(release, progress);
-            TxtUpdateStatus.Text = "Instalando actualización y reiniciando...";
-            Application.Current.Shutdown();
+            stage.Text = "Instalando y reiniciando…";
+            bar.IsIndeterminate = true;
+            TxtUpdateStatus.Text = stage.Text;
+            handedOff = true;
         }
         catch (Exception ex)
         {
-            ProgUpdate.Visibility = Visibility.Collapsed;
-            MessageBox.Show($"Error al descargar/instalar {release.TagName}: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            error = ex.Message;
+            TxtUpdateStatus.Text = $"La actualización no se completó. {error}";
         }
+        finally
+        {
+            _updateInProgress = false;
+            owner.IsEnabled = true;
+            dialog.Close();
+        }
+
+        if (handedOff) Application.Current.Shutdown();
+        else if (error != null) MessageBox.Show(owner, error, "No se pudo actualizar", MessageBoxButton.OK, MessageBoxImage.Error);
     }
 
-    private async Task ShowPostUpdateChangelogAsync()
+    private static Window CreateUpdateDialog(Window owner, string title, FrameworkElement content)
     {
-        try
+        var dialog = new Window
         {
-            var releases = await _updater.FetchReleasesAsync();
-            var currentRel = releases.FirstOrDefault(r =>
-                r.CleanVersion.Equals(CurrentVersion, StringComparison.OrdinalIgnoreCase)) ?? releases.FirstOrDefault();
-            var notes = currentRel?.Body;
-            if (!string.IsNullOrWhiteSpace(notes))
-            {
-                MessageBox.Show($"ShufflerPilotControl v{CurrentVersion}\n\nNovedades:\n{notes}",
-                    "Actualización completada", MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-        }
-        catch { }
+            Owner = owner, Title = title, Width = 470, ResizeMode = ResizeMode.NoResize,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false, Content = content
+        };
+        dialog.SetResourceReference(BackgroundProperty, "BgPanel");
+        dialog.SetResourceReference(ForegroundProperty, "TextPrimary");
+        return dialog;
+    }
+
+    private void ShowPostUpdateChangelog()
+    {
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("CHANGELOG.md");
+        if (stream == null) return;
+        using var reader = new StreamReader(stream);
+        var notes = reader.ReadToEnd().Replace("\r", "").Split("\n## ")
+            .Skip(1).FirstOrDefault(section => section.StartsWith($"{CurrentVersion}\n", StringComparison.Ordinal));
+        var panel = new DockPanel { Margin = new Thickness(24), LastChildFill = true };
+        var title = new TextBlock
+        {
+            Text = $"Novedades de ShufflerPilotControl {CurrentVersion}",
+            FontSize = 17, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 14)
+        };
+        DockPanel.SetDock(title, Dock.Top);
+        panel.Children.Add(title);
+        var close = new Button
+        {
+            Content = "Entendido", IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 12, 0, 0), Style = (Style)FindResource("PrimaryButton")
+        };
+        DockPanel.SetDock(close, Dock.Bottom);
+        panel.Children.Add(close);
+        var text = new TextBlock
+        {
+            Text = notes == null ? "La versión se instaló correctamente." :
+                string.Join(Environment.NewLine, notes.Split('\n').Skip(1).Select(line => line.StartsWith("- ") ? "• " + line[2..] : line)).Trim(),
+            TextWrapping = TextWrapping.Wrap,
+            LineHeight = 22
+        };
+        panel.Children.Add(new ScrollViewer { Content = text, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        var dialog = CreateUpdateDialog(this, "Actualización completada", panel);
+        dialog.Height = 345;
+        close.Click += (_, _) => dialog.Close();
+        dialog.ShowDialog();
     }
 
 }

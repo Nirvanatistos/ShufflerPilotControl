@@ -8,11 +8,12 @@
     <ApplicationIcon>..\assets\icon.ico</ApplicationIcon>
     <AssemblyName>ShufflerPilotControl</AssemblyName>
     <RootNamespace>ShufflerPilotControl</RootNamespace>
-    <Version>2.1.0</Version>
+    <Version>2.1.1</Version>
     <Authors>Nirvanatistos</Authors>
     <Description>Cambios de juego y acciones de TikTok LIVE para Windows</Description>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="CHANGELOG.md" />
     <SplashScreen Include="..\assets\Logo_Nirvana.png" Link="Logo_Nirvana.png" />
     <EmbeddedResource Include="..\lua-bridge\ccp-boot.lua" LogicalName="ccp-boot.lua" />
     <EmbeddedResource Include="..\lua-bridge\shufflerpilotcontrol.lua" LogicalName="shufflerpilotcontrol.lua" />

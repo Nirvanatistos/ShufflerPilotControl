@@ -92,12 +92,17 @@ public sealed class GitHubUpdaterService(ConfigStore store)
 
             static string Literal(string path) => "'" + path.Replace("'", "''") + "'";
             var appExe = Path.Combine(store.AppRoot, "ShufflerPilotControl.exe");
-            var args = $"/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /DIR=\"{store.AppRoot}\"";
+            var args = $"/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /DIR=\"{store.AppRoot}\"";
             var script = $$"""
                 Wait-Process -Id {{Environment.ProcessId}} -ErrorAction SilentlyContinue
                 try {
                     $result = Start-Process -FilePath {{Literal(installer)}} -ArgumentList {{Literal(args)}} -Wait -PassThru
-                    if ($result.ExitCode -eq 0) { Start-Process -FilePath {{Literal(appExe)}} -ArgumentList '--show-changelog' }
+                    if ($result.ExitCode -ne 0) { throw "El instalador terminó con el código $($result.ExitCode)." }
+                    Start-Process -FilePath {{Literal(appExe)}} -ArgumentList '--show-changelog'
+                } catch {
+                    Add-Type -AssemblyName PresentationFramework
+                    [System.Windows.MessageBox]::Show($_.Exception.Message, 'No se pudo actualizar') | Out-Null
+                    if (Test-Path -LiteralPath {{Literal(appExe)}}) { Start-Process -FilePath {{Literal(appExe)}} }
                 } finally {
                     Remove-Item -LiteralPath {{Literal(installer)}} -ErrorAction SilentlyContinue
                     Remove-Item -LiteralPath {{Literal(tempDir.FullName)}} -ErrorAction SilentlyContinue

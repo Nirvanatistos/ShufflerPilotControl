@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 2.1.1
+
+- La actualización muestra el progreso y pide mantener la aplicación abierta mientras se descarga y verifica el instalador.
+- Al reiniciar, una ventana muestra las novedades de la versión instalada, incluso sin conexión con GitHub.
+- Si falla el instalador, el actualizador muestra el error e intenta volver a abrir la aplicación.
+
 ## 2.1.0
 
 - Botón «Meta cumplida» en la barra de juego. Guarda el progreso y retira el juego activo de la rotación de la partida.
