@@ -15,7 +15,7 @@ Para ensayar sin transmitir, usa **Pruebas rápidas** o **Simulador**. **Prueba 
 
 ## Actualizaciones y desinstalación
 
-Al iniciar, la aplicación consulta GitHub Releases. Si hay una nueva versión, puedes descargarla e instalarla desde la aplicación. La descarga se verifica con el tamaño y la huella SHA-256 publicados por GitHub.
+Al iniciar, la aplicación consulta GitHub Releases. Si hay una nueva versión, puedes descargarla e instalarla desde la aplicación. La descarga se verifica con el tamaño y la huella SHA-256 publicados por GitHub. Una ventana muestra el progreso y, al reiniciar, se abren las [novedades de la versión instalada](docs/screenshots/update-notes.png).
 
 Consulta [Versiones anteriores](releases-archive/) y el [registro de cambios](CHANGELOG.md). Al desinstalar, puedes elegir si borras también la configuración y las partidas guardadas. Los juegos importados se conservan.
 
