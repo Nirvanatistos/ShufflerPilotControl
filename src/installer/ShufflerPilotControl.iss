@@ -32,7 +32,7 @@ AllowNoIcons=yes
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Dirs]
 Name: "{app}\shuffler\games"
@@ -44,7 +44,7 @@ Source: "..\CrowdControlPlus.UI\publish\local\ShufflerPilotControl.exe"; DestDir
 Source: "..\assets\*"; DestDir: "{app}\assets"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\packs\*.json"; DestDir: "{app}\packs"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{tmp}\BizHawk-2.11.1-win-x64.zip"; DestDir: "{app}\BizHawk"; Flags: external extractarchive recursesubdirs ignoreversion skipifsourcedoesntexist; Check: NeedsBizHawk
-Source: "..\..\App\shuffler\*"; DestDir: "{app}\shuffler"; Excludes: "games\*,ccp-ipc\*,ccp-sessions\*,output-info\*,shuffler-src\config.lua,message.log,plugins\crowdcontrolplus.lua,plugins\shufflerpilotcontrol.lua,ccp-boot.lua"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\..\App\shuffler\*"; DestDir: "{app}\shuffler"; Excludes: "games\*,ccp-ipc\*,ccp-sessions\*,output-info\*,shuffler-src\config.lua,message.log,plugins\*,ccp-boot.lua"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\..\App\tiktok-bridge\node.exe"; DestDir: "{app}\tiktok-bridge"; Flags: ignoreversion
 Source: "..\..\App\tiktok-bridge\node_modules\*"; DestDir: "{app}\tiktok-bridge\node_modules"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\tiktok-bridge\bridge.mjs"; DestDir: "{app}\tiktok-bridge"; Flags: ignoreversion
@@ -108,5 +108,6 @@ begin
       DelTree(ExpandConstant('{app}\config'), True, True, True);
       DelTree(ExpandConstant('{app}\BizHawk'), True, True, True);
       DelTree(ExpandConstant('{app}\shuffler\ccp-sessions'), True, True, True);
+      DelTree(ExpandConstant('{app}\shuffler\games\.savestates'), True, True, True);
     end;
 end;
