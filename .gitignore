@@ -1,0 +1,12 @@
+# Build & runtime outputs
+App/
+src/CrowdControlPlus.UI/bin/
+src/CrowdControlPlus.UI/obj/
+src/CrowdControlPlus.UI/publish/
+src/external/BizHawk-*.zip
+src/external/bizhawk-shuffler-2/
+src/tiktok-bridge/node_modules/
+src/installer/Output/
+*.user
+*.suo
+.vs/

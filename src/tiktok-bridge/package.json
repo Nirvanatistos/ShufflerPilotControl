@@ -1,0 +1,10 @@
+{
+  "name": "shufflerpilotcontrol-tiktok-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "bridge.mjs",
+  "dependencies": {
+    "piratetok-live-js": "^0.3.0"
+  }
+}

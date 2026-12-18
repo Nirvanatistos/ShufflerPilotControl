@@ -1,0 +1,35 @@
+{
+  "catalogVersion": "1.0.0",
+  "gifts": [
+    { "id": 5655, "nameEs": "Rosa", "nameEn": "Rose", "coins": 1, "icon": "🌹", "tier": "1" },
+    { "id": 5269, "nameEs": "TikTok", "nameEn": "TikTok", "coins": 1, "icon": "🎵", "tier": "1" },
+    { "id": 6064, "nameEs": "GG", "nameEn": "GG", "coins": 1, "icon": "🎮", "tier": "1" },
+    { "id": 5827, "nameEs": "Helado", "nameEn": "Ice Cream Cone", "coins": 1, "icon": "🍦", "tier": "1" },
+    { "id": 7934, "nameEs": "Heart Me", "nameEn": "Heart Me", "coins": 1, "icon": "💓", "tier": "1" },
+    { "id": 5487, "nameEs": "Corazón con Dedos", "nameEn": "Finger Heart", "coins": 5, "icon": "🫰", "tier": "2-10" },
+    { "id": 5658, "nameEs": "Perfume", "nameEn": "Perfume", "coins": 20, "icon": "🧴", "tier": "11-50" },
+    { "id": 5879, "nameEs": "Donut", "nameEn": "Doughnut", "coins": 30, "icon": "🍩", "tier": "11-50" },
+    { "id": 6104, "nameEs": "Gorra", "nameEn": "Cap", "coins": 99, "icon": "🧢", "tier": "51-100" },
+    { "id": 6070, "nameEs": "Grulla de Papel", "nameEn": "Paper Crane", "coins": 99, "icon": "🦢", "tier": "51-100" },
+    { "id": 5659, "nameEs": "Sombrero", "nameEn": "Hat and Mustache", "coins": 99, "icon": "🎩", "tier": "51-100" },
+    { "id": 5760, "nameEs": "Corazón de Mano", "nameEn": "Hand Hearts", "coins": 100, "icon": "🫶", "tier": "51-100" },
+    { "id": 5765, "nameEs": "Confeti", "nameEn": "Confetti", "coins": 100, "icon": "🎉", "tier": "51-100" },
+    { "id": 6425, "nameEs": "Oso de Peluche", "nameEn": "Bear Love", "coins": 100, "icon": "🧸", "tier": "51-100" },
+    { "id": 6267, "nameEs": "Corona", "nameEn": "Crown", "coins": 500, "icon": "👑", "tier": "101-500" },
+    { "id": 7168, "nameEs": "Pistola de Dinero", "nameEn": "Money Gun", "coins": 500, "icon": "💸", "tier": "101-500" },
+    { "id": 6432, "nameEs": "Cisne", "nameEn": "Swan", "coins": 699, "icon": "🦢", "tier": "501-1000" },
+    { "id": 5994, "nameEs": "Tren", "nameEn": "Train", "coins": 899, "icon": "🚂", "tier": "501-1000" },
+    { "id": 6565, "nameEs": "Galaxia", "nameEn": "Galaxy", "coins": 1000, "icon": "🌌", "tier": "501-1000" },
+    { "id": 6427, "nameEs": "Ballena", "nameEn": "Whale Diving", "coins": 2150, "icon": "🐋", "tier": "1001+" },
+    { "id": 6369, "nameEs": "León", "nameEn": "Lion", "coins": 29999, "icon": "🦁", "tier": "1001+" },
+    { "id": 6789, "nameEs": "Universo TikTok", "nameEn": "TikTok Universe", "coins": 44999, "icon": "🪐", "tier": "1001+" }
+  ],
+  "coinTiers": [
+    { "id": "tier_1", "minCoins": 1, "maxCoins": 1, "labelEs": "Cualquier regalo de 1 moneda (Rosa, GG, TikTok...)", "labelEn": "Any 1-coin gift (Rose, GG, TikTok...)" },
+    { "id": "tier_2_10", "minCoins": 2, "maxCoins": 10, "labelEs": "Cualquier regalo de 2 a 10 monedas", "labelEn": "Any 2–10 coin gift" },
+    { "id": "tier_11_50", "minCoins": 11, "maxCoins": 50, "labelEs": "Cualquier regalo de 11 a 50 monedas", "labelEn": "Any 11–50 coin gift" },
+    { "id": "tier_51_199", "minCoins": 51, "maxCoins": 199, "labelEs": "Cualquier regalo de 51 a 199 monedas", "labelEn": "Any 51–199 coin gift" },
+    { "id": "tier_200_999", "minCoins": 200, "maxCoins": 999, "labelEs": "Cualquier regalo de 200 a 999 monedas", "labelEn": "Any 200–999 coin gift" },
+    { "id": "tier_1000_plus", "minCoins": 1000, "maxCoins": 999999, "labelEs": "Cualquier regalo de 1000+ monedas", "labelEn": "Any 1000+ coin gift" }
+  ]
+}

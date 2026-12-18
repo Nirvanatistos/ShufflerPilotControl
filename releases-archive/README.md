@@ -1,0 +1,7 @@
+# Versiones anteriores
+
+Los instaladores públicos de ShufflerPilotControl se conservan como archivos adjuntos de cada publicación en [GitHub Releases](https://github.com/Nirvanatistos/ShufflerPilotControl/releases). Este directorio mantiene el índice para encontrar cada archivo sin duplicar binarios en Git.
+
+| Versión | Instalador |
+|---|---|
+| 2.0.0 | [ShufflerPilotControl-Setup-v2.0.0.exe](https://github.com/Nirvanatistos/ShufflerPilotControl/releases/download/v2.0.0/ShufflerPilotControl-Setup-v2.0.0.exe) |

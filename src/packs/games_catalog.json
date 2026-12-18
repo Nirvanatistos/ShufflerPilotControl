@@ -1,0 +1,294 @@
+{
+  "catalogVersion": "2.0.0",
+  "updatedAt": "2026-12-10",
+  "universalEffects": [
+    {
+      "id": "univ_speed_4x",
+      "nameEs": "Velocidad 4×",
+      "nameEn": "Speed 4×",
+      "icon": "⚡",
+      "command": {
+        "action": "set_speed",
+        "percent": 400,
+        "durationSeconds": 8
+      }
+    },
+    {
+      "id": "univ_speed_5x",
+      "nameEs": "Velocidad 5×",
+      "nameEn": "Speed 5×",
+      "icon": "⚡",
+      "command": {
+        "action": "set_speed",
+        "percent": 500,
+        "durationSeconds": 8
+      }
+    },
+    {
+      "id": "univ_pause",
+      "nameEs": "Pausar 3 segundos",
+      "nameEn": "Pause for 3 seconds",
+      "icon": "⏸",
+      "command": {
+        "action": "pause_for",
+        "durationSeconds": 3
+      }
+    },
+    {
+      "id": "univ_restart",
+      "category": "universal",
+      "nameEs": "Reiniciar el juego actual",
+      "nameEn": "Restart current game",
+      "descEs": "Reinicia el juego activo desde su arranque y conserva un estado previo en el shuffler.",
+      "descEn": "Reboots the active game and keeps its previous state in the shuffler.",
+      "icon": "↻",
+      "command": {
+        "action": "restart_current_game"
+      }
+    },
+    {
+      "id": "univ_hold_left",
+      "nameEs": "Mantener izquierda",
+      "nameEn": "Hold left",
+      "icon": "⬅",
+      "command": {
+        "action": "joypad_effect",
+        "mode": "hold",
+        "buttons": [
+          "Left"
+        ],
+        "durationSeconds": 3
+      }
+    },
+    {
+      "id": "univ_hold_right",
+      "nameEs": "Mantener derecha",
+      "nameEn": "Hold right",
+      "icon": "➡",
+      "command": {
+        "action": "joypad_effect",
+        "mode": "hold",
+        "buttons": [
+          "Right"
+        ],
+        "durationSeconds": 3
+      }
+    },
+    {
+      "id": "univ_hold_up",
+      "nameEs": "Mantener arriba",
+      "nameEn": "Hold up",
+      "icon": "⬆",
+      "command": {
+        "action": "joypad_effect",
+        "mode": "hold",
+        "buttons": [
+          "Up"
+        ],
+        "durationSeconds": 3
+      }
+    },
+    {
+      "id": "univ_hold_down",
+      "nameEs": "Mantener abajo",
+      "nameEn": "Hold down",
+      "icon": "⬇",
+      "command": {
+        "action": "joypad_effect",
+        "mode": "hold",
+        "buttons": [
+          "Down"
+        ],
+        "durationSeconds": 3
+      }
+    },
+    {
+      "id": "univ_speed_2x",
+      "category": "universal",
+      "nameEs": "Turbo 2x (10s)",
+      "nameEn": "2x Speed (10s)",
+      "descEs": "Acelera el emulador al 200% durante 10 segundos.",
+      "descEn": "Accelerates the emulator to 200% for 10 seconds.",
+      "icon": "⚡",
+      "recommendedGift": "Rosa",
+      "recommendedCoins": 1,
+      "command": {
+        "action": "set_speed",
+        "percent": 200,
+        "durationSeconds": 10
+      }
+    },
+    {
+      "id": "univ_speed_3x",
+      "category": "universal",
+      "nameEs": "Hiper Velocidad 3x (8s)",
+      "nameEn": "Hyper Speed 3x (8s)",
+      "descEs": "Acelera el emulador al 300% durante 8 segundos.",
+      "descEn": "Accelerates the emulator to 300% for 8 seconds.",
+      "icon": "🚀",
+      "recommendedGift": "Corazón",
+      "recommendedCoins": 5,
+      "command": {
+        "action": "set_speed",
+        "percent": 300,
+        "durationSeconds": 8
+      }
+    },
+    {
+      "id": "univ_slow_50",
+      "category": "universal",
+      "nameEs": "Cámara Lenta 0.5x (10s)",
+      "nameEn": "Slow Motion 0.5x (10s)",
+      "descEs": "Ralentiza el juego al 50% durante 10 segundos.",
+      "descEn": "Slows the game down to 50% for 10 seconds.",
+      "icon": "🐢",
+      "recommendedGift": "Helado",
+      "recommendedCoins": 1,
+      "command": {
+        "action": "set_speed",
+        "percent": 50,
+        "durationSeconds": 10
+      }
+    },
+    {
+      "id": "univ_force_swap",
+      "category": "universal",
+      "nameEs": "Cambiar de Juego YA (Shuffler)",
+      "nameEn": "Force Game Swap (Shuffler)",
+      "descEs": "Fuerza inmediatamente el cambio al siguiente juego del shuffler.",
+      "descEn": "Immediately forces a swap to the next game in the shuffler.",
+      "icon": "🔀",
+      "recommendedGift": "Donut",
+      "recommendedCoins": 30,
+      "command": {
+        "action": "force_swap"
+      }
+    },
+    {
+      "id": "univ_invert_dpad",
+      "category": "universal",
+      "nameEs": "Invertir Cruceta / D-Pad (10s)",
+      "nameEn": "Invert D-Pad (10s)",
+      "descEs": "Invierte izquierda/derecha y arriba/abajo durante 10 segundos.",
+      "descEn": "Inverts left/right and up/down for 10 seconds.",
+      "icon": "🔄",
+      "recommendedGift": "Perfume",
+      "recommendedCoins": 20,
+      "command": {
+        "action": "joypad_effect",
+        "mode": "invert_dpad",
+        "durationSeconds": 10,
+        "label": "Invertir D-Pad"
+      }
+    },
+    {
+      "id": "univ_spam_jump",
+      "category": "universal",
+      "nameEs": "Spam de Botones A/B (8s)",
+      "nameEn": "Button Mash A/B (8s)",
+      "descEs": "Presiona repetidamente A y B sin control durante 8 segundos.",
+      "descEn": "Repeatedly mashes A and B buttons for 8 seconds.",
+      "icon": "🎮",
+      "recommendedGift": "GG",
+      "recommendedCoins": 1,
+      "command": {
+        "action": "joypad_effect",
+        "mode": "spam",
+        "buttons": [
+          "A",
+          "B"
+        ],
+        "durationSeconds": 8,
+        "label": "Spam A/B"
+      }
+    },
+    {
+      "id": "univ_freeze_player",
+      "category": "universal",
+      "nameEs": "Congelar Controles (4s)",
+      "nameEn": "Freeze Controls (4s)",
+      "descEs": "Bloquea los botones del jugador durante 4 segundos.",
+      "descEn": "Locks player controls for 4 seconds.",
+      "icon": "🧊",
+      "recommendedGift": "Gorra",
+      "recommendedCoins": 99,
+      "command": {
+        "action": "freeze_player",
+        "durationSeconds": 4,
+        "label": "Controles Congelados"
+      }
+    },
+    {
+      "id": "univ_random_inputs",
+      "category": "universal",
+      "nameEs": "Caos de Controles (8s)",
+      "nameEn": "Input Chaos (8s)",
+      "descEs": "Pulsa direcciones y botones aleatorios durante 8 segundos.",
+      "descEn": "Presses random directions and buttons for 8 seconds.",
+      "icon": "🎲",
+      "recommendedGift": "Sombrero",
+      "recommendedCoins": 100,
+      "command": {
+        "action": "joypad_effect",
+        "mode": "random",
+        "buttons": [
+          "Left",
+          "Right",
+          "Up",
+          "Down",
+          "A",
+          "B",
+          "Start"
+        ],
+        "durationSeconds": 8,
+        "label": "Caos"
+      }
+    },
+    {
+      "id": "univ_mute_audio",
+      "category": "universal",
+      "nameEs": "Silenciar Juego (12s)",
+      "nameEn": "Mute Audio (12s)",
+      "descEs": "Silencia el audio del emulador por 12 segundos.",
+      "descEn": "Mutes emulator audio for 12 seconds.",
+      "icon": "🔇",
+      "recommendedGift": "TikTok",
+      "recommendedCoins": 1,
+      "command": {
+        "action": "audio_mute",
+        "durationSeconds": 12
+      }
+    },
+    {
+      "id": "univ_checkpoint_save",
+      "category": "universal",
+      "nameEs": "Guardar Trampa (Checkpoint)",
+      "nameEn": "Save Trap Checkpoint",
+      "descEs": "Guarda la posición actual en una ranura secreta.",
+      "descEn": "Saves the current position in a hidden trap slot.",
+      "icon": "💾",
+      "recommendedGift": "Confeti",
+      "recommendedCoins": 100,
+      "command": {
+        "action": "savestate_troll",
+        "mode": "save_checkpoint"
+      }
+    },
+    {
+      "id": "univ_checkpoint_load",
+      "category": "universal",
+      "nameEs": "Devolver a la Trampa",
+      "nameEn": "Load Trap Checkpoint",
+      "descEs": "Devuelve al jugador al checkpoint guardado.",
+      "descEn": "Sends the player back to the saved trap checkpoint.",
+      "icon": "⏪",
+      "recommendedGift": "Corona",
+      "recommendedCoins": 500,
+      "command": {
+        "action": "savestate_troll",
+        "mode": "load_checkpoint"
+      }
+    }
+  ],
+  "games": []
+}
