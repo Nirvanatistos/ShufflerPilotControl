@@ -33,7 +33,7 @@ public static class Localization
         ["BtnForceSwap"] = ("🔀 Cambiar Juego Ahora", "🔀 Force Swap Now"),
         ["BtnPause"] = ("⏸ Pausar / Reanudar", "⏸ Pause / Resume"),
         ["BtnResetSpeed"] = ("⚡ Velocidad 100%", "⚡ Reset Speed 100%"),
-        ["BtnMarkComplete"] = ("✅ Marcar Completado", "✅ Mark Completed"),
+        ["BtnMarkComplete"] = ("✓ Meta cumplida", "✓ Goal complete"),
 
         ["LblRomsFolder"] = ("Carpeta de ROMs:", "ROMs Folder:"),
         ["BtnOpenRoms"] = ("📂 Abrir Carpeta", "📂 Open Folder"),

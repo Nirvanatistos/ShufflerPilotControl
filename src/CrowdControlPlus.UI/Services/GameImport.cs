@@ -4,7 +4,7 @@ namespace ShufflerPilotControl.Services;
 
 internal static class GameImport
 {
-    public const string FilePatterns = "*.md;*.gen;*.smd;*.bin;*.nes;*.fds;*.sfc;*.smc;*.z64;*.n64;*.v64;*.zip";
+    public const string FilePatterns = "*.md;*.gen;*.smd;*.bin;*.nes;*.fds;*.sfc;*.smc;*.z64;*.n64;*.v64;*.gb;*.gbc;*.gba;*.zip";
 
     private static readonly HashSet<string> Extensions = FilePatterns.Split(';')
         .Select(pattern => pattern[1..]).ToHashSet(StringComparer.OrdinalIgnoreCase);

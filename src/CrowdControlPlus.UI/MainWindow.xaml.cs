@@ -457,10 +457,11 @@ public partial class MainWindow : Window
         PillBizHawk.Background = new SolidColorBrush(emuOn ? Color.FromRgb(20, 83, 45) : Color.FromRgb(63, 29, 43));
         TxtBizHawkStatus.Foreground = new SolidColorBrush(emuOn ? Color.FromRgb(134, 239, 172) : Color.FromRgb(253, 164, 175));
 
-        if (_probeGames != null) { PollGameProbe(); return; }
+        if (_probeGames != null) { BtnMarkComplete.Visibility = Visibility.Collapsed; PollGameProbe(); return; }
         BtnForceSwap.IsEnabled = emuOn && _cfg.EnableShuffler;
-        BtnMarkComplete.IsEnabled = emuOn && _cfg.EnableShuffler;
         var st = _bizhawk.ReadStatus();
+        BtnMarkComplete.Visibility = emuOn && _cfg.EnableShuffler ? Visibility.Visible : Visibility.Collapsed;
+        BtnMarkComplete.IsEnabled = emuOn && st is { Running: true, Paused: false, SessionPaused: false } && !_sessionPauseRequested;
         if (st is { Running: true, SystemId: not "NULL" }) _sessionStarted = true;
         if (_embeddedSession && (File.Exists(_bizhawk.StartupErrorFile) ||
             (!_sessionStarted && DateTime.UtcNow - _launchTime > TimeSpan.FromSeconds(20))))
@@ -840,8 +841,51 @@ public partial class MainWindow : Window
     private void BtnResetSpeed_Click(object sender, RoutedEventArgs e) =>
         _bizhawk.SendCommand(new Dictionary<string, object> { ["action"] = "set_speed", ["percent"] = 100, ["durationSeconds"] = 0 });
 
-    private void BtnMarkComplete_Click(object sender, RoutedEventArgs e) =>
-        _bizhawk.SendCommand(new Dictionary<string, object> { ["action"] = "mark_complete", ["banner"] = "Juego completado!" });
+    private void BtnMarkComplete_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_cfg.EnableShuffler || _bizhawk.ReadStatus() is not { Running: true, Paused: false, SessionPaused: false } game)
+            return;
+
+        var name = string.IsNullOrWhiteSpace(game.RomName) ? game.CurrentGame : game.RomName;
+        if (MessageBox.Show(this, $"¿Dar por cumplida la meta de {name}? El juego saldrá de la rotación de esta partida.",
+            "Meta cumplida", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+            return;
+
+        _bizhawk.SendCommand(new()
+        {
+            ["action"] = "mark_complete", ["rom_hash"] = game.RomHash,
+            ["target_game"] = game.CurrentGame, ["banner"] = $"Meta cumplida · {name}"
+        });
+    }
+
+    private void OpenSettingsSection_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string title }) return;
+        ShowSettingsSection(title, title == "Apariencia y mandos" ? AppearanceSettings : VersionSettings);
+    }
+
+    private void ShowSettingsSection(string title, Border card)
+    {
+        if (card.Parent is not Panel parent) return;
+        int index = parent.Children.IndexOf(card);
+        parent.Children.RemoveAt(index);
+        card.Visibility = Visibility.Visible;
+        var scroll = new ScrollViewer { Content = card, Padding = new Thickness(18), VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        scroll.SetResourceReference(BackgroundProperty, "BgPanel");
+        var dialog = new Window
+        {
+            Owner = this, Title = title, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ShowInTaskbar = false, Width = Math.Min(620, ActualWidth - 28), Height = Math.Min(440, ActualHeight - 28),
+            Content = scroll
+        };
+        try { dialog.ShowDialog(); }
+        finally
+        {
+            scroll.Content = null;
+            card.Visibility = Visibility.Collapsed;
+            parent.Children.Insert(index, card);
+        }
+    }
 
     private void ChkOsdAlerts_Changed(object sender, RoutedEventArgs e) => SaveUiToConfig();
 
@@ -1064,7 +1108,8 @@ public partial class MainWindow : Window
         }
     }
 
-    private void BtnUpdateAlert_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 4;
+    private void BtnUpdateAlert_Click(object sender, RoutedEventArgs e) =>
+        ShowSettingsSection("Actualizaciones y versiones", VersionSettings);
 
     private async void BtnUpdateNow_Click(object sender, RoutedEventArgs e)
     {

@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 2.1.0
+
+- Botón «Meta cumplida» en la barra de juego. Guarda el progreso y retira el juego activo de la rotación de la partida.
+- El mando se muestra arriba a la derecha en instalaciones nuevas.
+- Importación y mando en pantalla para Game Boy, Game Boy Color y Game Boy Advance.
+- Ventanas de ajustes para apariencia, mandos, actualizaciones y versiones anteriores.
+
 ## 2.0.0 · ShufflerPilotControl
 
 - Nuevo nombre, icono e imagen de inicio de NirvanaRuns.

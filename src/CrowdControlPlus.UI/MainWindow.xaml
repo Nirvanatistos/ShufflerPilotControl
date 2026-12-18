@@ -43,6 +43,9 @@
                             Margin="0,0,6,0" Padding="8,5" FontSize="11" Visibility="Collapsed" Click="BtnStopBizHawk_Click"/>
                     <Button x:Name="BtnSessionPause" Content="Pausar partida" Style="{StaticResource ModernButton}"
                             Margin="0,0,6,0" Padding="8,5" FontSize="11" Visibility="Collapsed" Click="BtnPause_Click"/>
+                    <Button x:Name="BtnMarkComplete" Content="✓ Meta cumplida" Style="{StaticResource ModernButton}"
+                            Margin="0,0,6,0" Padding="8,5" FontSize="11" Visibility="Collapsed"
+                            ToolTip="Guarda el juego actual y retíralo de la rotación de esta partida" Click="BtnMarkComplete_Click"/>
                     <Button x:Name="BtnToggleConfig" Content="⚙️ Panel" Style="{StaticResource ModernButton}"
                             Margin="0,0,6,0" Padding="8,5" FontSize="11" Click="BtnToggleConfig_Click"/>
                     <Button x:Name="BtnToggleChat" Content="💬 Chat" Style="{StaticResource ModernButton}"
@@ -109,13 +112,7 @@
                                         <CheckBox x:Name="ChkEnableUniversal" Content="Efectos universales" Margin="0,0,12,6" Click="FeatureChanged"/>
                                     </WrapPanel>
                                     <WrapPanel Margin="0,5,0,0">
-                                        <ComboBox x:Name="CmbInputCorner" Width="200" Margin="0,0,0,6" SelectionChanged="GameDisplayOptions_Changed">
-                                            <ComboBoxItem Content="Mando en pantalla · oculto" Tag=""/>
-                                            <ComboBoxItem Content="Mando · abajo izquierda" Tag="bottom-left"/>
-                                            <ComboBoxItem Content="Mando · abajo derecha" Tag="bottom-right"/>
-                                            <ComboBoxItem Content="Mando · arriba izquierda" Tag="top-left"/>
-                                            <ComboBoxItem Content="Mando · arriba derecha" Tag="top-right"/>
-                                        </ComboBox>
+
                                     </WrapPanel>
                                 </StackPanel>
                             </Border>
@@ -179,7 +176,6 @@
                                         <Button x:Name="BtnForceSwap" Content="🔀 Cambiar Juego Ahora" Style="{StaticResource ModernButton}" Margin="0,0,6,6" Click="BtnForceSwap_Click"/>
                                         <Button x:Name="BtnPause" Content="⏸ Pausar / Reanudar" Style="{StaticResource ModernButton}" Margin="0,0,6,6" Click="BtnPause_Click"/>
                                         <Button x:Name="BtnResetSpeed" Content="⚡ Velocidad 100%" Style="{StaticResource ModernButton}" Margin="0,0,6,6" Click="BtnResetSpeed_Click"/>
-                                        <Button x:Name="BtnMarkComplete" Content="✅ Marcar Completado" Style="{StaticResource ModernButton}" Margin="0,0,0,6" Click="BtnMarkComplete_Click"/>
                                     </WrapPanel>
                                 </StackPanel>
                             </Border>
@@ -498,8 +494,22 @@
                 <TabItem x:Name="TabSettingsItem" Header="⚙️ Ajustes y Versiones">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
                         <StackPanel>
+                            <UniformGrid Columns="1">
+                                <Button Tag="Apariencia y mandos" Click="OpenSettingsSection_Click" Style="{StaticResource ModernButton}" Margin="0,0,0,10" Padding="16,12" HorizontalContentAlignment="Left">
+                                    <StackPanel>
+                                        <TextBlock Text="Apariencia y mandos" FontSize="16" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Tema, idioma y esquina del mando en pantalla" Foreground="{DynamicResource TextMuted}"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Tag="Actualizaciones y versiones" Click="OpenSettingsSection_Click" Style="{StaticResource ModernButton}" Margin="0,0,0,10" Padding="16,12" HorizontalContentAlignment="Left">
+                                    <StackPanel>
+                                        <TextBlock Text="Actualizaciones y versiones" FontSize="16" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Buscar actualizaciones, consultar novedades e instalar una versión" Foreground="{DynamicResource TextMuted}"/>
+                                    </StackPanel>
+                                </Button>
+                            </UniformGrid>
                             <!-- Language & Gamepad Info -->
-                            <Border Background="{DynamicResource BgCard}" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                            <Border x:Name="AppearanceSettings" Visibility="Collapsed" Background="{DynamicResource BgCard}" CornerRadius="8" Padding="12" Margin="0,0,0,10">
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                         <TextBlock x:Name="LblLanguage" Text="Idioma / Language:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
@@ -512,13 +522,20 @@
                                         <TextBlock Text="Tema" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                         <ComboBox x:Name="CmbTheme" Width="160" SelectionChanged="CmbTheme_Changed"/>
                                     </WrapPanel>
+                                        <ComboBox x:Name="CmbInputCorner" Width="200" Margin="0,0,0,10" HorizontalAlignment="Left" SelectionChanged="GameDisplayOptions_Changed">
+                                            <ComboBoxItem Content="Mando en pantalla · oculto" Tag=""/>
+                                            <ComboBoxItem Content="Mando · abajo izquierda" Tag="bottom-left"/>
+                                            <ComboBoxItem Content="Mando · abajo derecha" Tag="bottom-right"/>
+                                            <ComboBoxItem Content="Mando · arriba izquierda" Tag="top-left"/>
+                                            <ComboBoxItem Content="Mando · arriba derecha" Tag="top-right"/>
+                                        </ComboBox>
                                     <TextBlock Text="🎮 Controles, Joysticks y Savestates de BizHawk: BizHawk detecta automáticamente controles USB/Bluetooth/Xbox/PS. Puedes configurar teclas o botones en BizHawk → Config → Controllers, y guardar/cargar savestates rápidos con F1–F10 o Shift+F1–F10. Tus ajustes se conservan en la carpeta App."
                                                Foreground="{DynamicResource TextMuted}" FontSize="12" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
 
                             <!-- GitHub Auto-Updater & Downgrade -->
-                            <Border Background="{DynamicResource BgCard}" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                            <Border x:Name="VersionSettings" Visibility="Collapsed" Background="{DynamicResource BgCard}" CornerRadius="8" Padding="12" Margin="0,0,0,10">
                                 <StackPanel>
                                     <TextBlock x:Name="LblUpdates" Text="Actualizaciones y versiones anteriores"
                                                FontWeight="Bold" Foreground="{DynamicResource AccentCyan}" Margin="0,0,0,8"/>

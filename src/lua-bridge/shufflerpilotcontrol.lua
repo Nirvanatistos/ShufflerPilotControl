@@ -371,6 +371,7 @@ local function handle_command(cmd)
 			swap_game_delay(1)
 		end
 	elseif act == 'mark_complete' then
+		if not running or not config or cmd.target_game ~= config.current_game then error('rom_changed', 0) end
 		if mark_complete then mark_complete() end
 	elseif act == 'update_shuffler' then
 		if config then
@@ -479,6 +480,14 @@ end
 
 local n64_directions = {Up = 'DPad U', Down = 'DPad D', Left = 'DPad L', Right = 'DPad R'}
 
+local function player_port(system)
+	if system == 'GB' or system == 'GBC' or system == 'GB_GBC_SGB' or system == 'GBA' then
+		-- Some handheld cores expose an unnumbered controller.
+		if joypad.getwithmovie(1).A == nil then return nil end
+	end
+	return 1
+end
+
 local function update_timed_effects()
 	for i = #timed_effects, 1, -1 do
 		local eff = timed_effects[i]
@@ -486,7 +495,9 @@ local function update_timed_effects()
 
 		if eff.kind == 'joypad' and is_rom_loaded() then
 			local out = {}
-			local directions = emu.getsystemid() == 'N64' and n64_directions or nil
+			local system = emu.getsystemid()
+			local port = player_port(system)
+			local directions = system == 'N64' and n64_directions or nil
 			local function button_name(name)
 				return directions and directions[name] or name
 			end
@@ -497,7 +508,7 @@ local function update_timed_effects()
 			elseif eff.mode == 'hold' then
 				for _, b in ipairs(eff.buttons) do out[button_name(b)] = true end
 			elseif eff.mode == 'invert_dpad' then
-				local cur = joypad.getimmediate(1)
+				local cur = joypad.getimmediate(port)
 				local left, right = button_name('Left'), button_name('Right')
 				local up, down = button_name('Up'), button_name('Down')
 				out[left], out[right] = cur[right] == true, cur[left] == true
@@ -511,7 +522,7 @@ local function update_timed_effects()
 					out[button_name(pick)] = true
 				end
 			end
-			pcall(joypad.set, out, 1)
+			pcall(joypad.set, out, port)
 		end
 
 		local expired = eff.frames_left <= 0
@@ -568,6 +579,20 @@ local controller_layouts = {
 	},
 }
 
+local handheld_shell = {{34,2},{110,2},{116,8},{116,56},{106,66},{34,66},{28,60},{28,8}}
+local handheld_buttons = {{'Select',56,56,14,6},{'Start',76,56,14,6},
+	{'A',101,32,12,12,0xFFC94955},{'B',88,43,12,12,0xFFC94955}}
+local handheld = {shell = handheld_shell, dpad = {48,35}, buttons = handheld_buttons}
+controller_layouts.GB = handheld
+controller_layouts.GBC = handheld
+controller_layouts.GB_GBC_SGB = handheld
+controller_layouts.GBA = {
+	shell = {{3,19},{16,10},{128,10},{141,19},{143,44},{135,57},{114,64},{30,64},{9,57},{1,44}},
+	dpad = {24,36},
+	buttons = {{'L',24,9,30,7},{'R',120,9,30,7},{'Select',61,54,14,6},{'Start',82,54,14,6},
+		{'A',125,31,13,13,0xFF6593CC},{'B',108,42,13,13,0xFF6593CC}},
+}
+
 local standard_dpad = {'Up','Down','Left','Right'}
 local dpad_offsets = {{0,-9},{0,9},{-9,0},{9,0}}
 local control_edge, control_active = 0xFFB1BED0, 0xFF61E9FF
@@ -583,7 +608,7 @@ local function draw_controller(corner, top)
 	local function scale(value) return math.floor(value * zoom + 0.5) end
 	local x = corner:find('right', 1, true) and width - scale(144) - 8 or 8
 	local y = corner:find('bottom', 1, true) and height - scale(68) - 8 or top
-	local keys = joypad.getwithmovie(1)
+	local keys = joypad.getwithmovie(player_port(system))
 	local function shape(cx, cy, w, h, fill, round)
 		local left, top_edge = x + scale(cx - w / 2), y + scale(cy - h / 2)
 		if round then
@@ -693,7 +718,7 @@ end
 
 function plugin.on_frame(data, settings)
 	frame_counter = frame_counter + 1
-	local ok, buttons = pcall(joypad.getimmediate, 1)
+	local ok, buttons = pcall(joypad.getimmediate, player_port(emu.getsystemid()))
 	if ok and type(buttons) == 'table' then
 		for button, pressed in pairs(buttons) do
 			if pressed == true then last_player_button = tostring(button); break end

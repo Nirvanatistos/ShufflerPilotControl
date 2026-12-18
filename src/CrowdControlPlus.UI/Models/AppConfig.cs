@@ -15,7 +15,7 @@ public class AppConfig
     public bool ShowConfigPanel { get; set; } = true;
     public bool AutoTestEffects { get; set; }
     public string SavedSession { get; set; } = "";
-    public string InputCorner { get; set; } = "";
+    public string InputCorner { get; set; } = "top-right";
     public ShufflerSettings Shuffler { get; set; } = new();
     public List<GiftRule> GiftRules { get; set; } = new();
     public string Theme { get; set; } = "Oscuro";

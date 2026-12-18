@@ -90,7 +90,7 @@ public static class RomValidator
                     Path.GetExtension(e.Name).ToLowerInvariant() is ".nes" or ".fds" or ".sfc" or ".smc" or ".md" or ".gen" or ".smd" or ".bin").ToArray();
                 if (cartridges.Length == 0)
                 {
-                    throw new IOException(lang == "en" ? "The ZIP must contain one NES, SNES or Genesis cartridge." : "El ZIP debe contener un cartucho NES, SNES o Genesis.");
+                    throw new IOException(lang == "en" ? "The ZIP must contain one supported cartridge." : "El ZIP debe contener un cartucho de una consola admitida.");
                 }
                 if (cartridges.Length != 1) throw new IOException(lang == "en" ? "Import one ROM per ZIP." : "Importa una ROM por ZIP.");
                 var entry = cartridges[0];
@@ -185,6 +185,9 @@ public static class RomValidator
 
     private static string GuessSystem(string ext) => ext.ToLowerInvariant() switch
     {
+        ".gb" => "GB",
+        ".gbc" => "GBC",
+        ".gba" => "GBA",
         ".nes" or ".fds" => "NES",
         ".smc" or ".sfc" => "SNES",
         ".z64" or ".n64" or ".v64" => "N64",
