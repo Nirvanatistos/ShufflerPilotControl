@@ -784,7 +784,7 @@ public partial class MainWindow : Window
         bool showSettings = !_embeddedSession || _cfg.ShowConfigPanel;
         ColConfig.Width = new GridLength(3, GridUnitType.Star);
         ColSplitter.Width = _cfg.ShowChatPanel ? new GridLength(10) : new GridLength(0);
-        ColChat.Width = _cfg.ShowChatPanel ? new GridLength(ActualWidth < 760 ? 172 : 1, ActualWidth < 760 ? GridUnitType.Pixel : GridUnitType.Star) : new GridLength(0);
+        ColChat.Width = new GridLength(_cfg.ShowChatPanel ? Math.Clamp(ActualWidth * 0.24, 140, 440) : 0);
         GamePanel.Visibility = _embeddedSession ? Visibility.Visible : Visibility.Collapsed;
         GameRow.Height = _embeddedSession ? new GridLength(3, GridUnitType.Star) : new GridLength(0);
         SettingsRow.Height = showSettings ? new GridLength(2, GridUnitType.Star) : new GridLength(0);

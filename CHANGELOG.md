@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 2.2.3
+
+- La ventana principal arranca maximizada dentro del área de trabajo de Windows.
+- La barra superior distribuye sus controles en varias filas cuando falta espacio y el chat ajusta su ancho al tamaño de la ventana.
+
 ## 2.2.2
 
 - Los juegos excluidos de la rotación muestran la etiqueta roja «Omitido».

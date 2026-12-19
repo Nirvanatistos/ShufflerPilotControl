@@ -4,8 +4,8 @@
         xmlns:services="clr-namespace:ShufflerPilotControl.Services"
         Title="ShufflerPilotControl"
         Width="1120" Height="740"
-        MinWidth="560" MinHeight="380" ResizeMode="CanResizeWithGrip"
-        WindowStartupLocation="CenterScreen"
+        MinWidth="420" MinHeight="300" ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized"
         AllowDrop="True" Drop="Window_Drop" DragOver="Window_DragOver">
     <Grid Background="{DynamicResource BgDark}">
         <Grid.RowDefinitions>
@@ -17,44 +17,41 @@
         <!-- TOP HEADER BAR -->
         <Border Grid.Row="0" Background="{DynamicResource BgPanel}" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="12,8">
             <WrapPanel>
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
                     <Image x:Name="ImgLogo" Width="28" Height="28" Margin="0,0,10,0"/>
                     <TextBlock Text="ShufflerPilotControl" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
                     <Border Background="#1E293B" CornerRadius="4" Padding="6,2" Margin="8,0,14,0" VerticalAlignment="Center">
                         <TextBlock ToolTip="Versión instalada de ShufflerPilotControl." x:Name="TxtVersionBadge" Text="v1.0.0" FontSize="11" Foreground="{DynamicResource AccentCyan}" FontWeight="SemiBold"/>
                     </Border>
-                    <Border x:Name="PillBizHawk" Background="#3F1D2B" CornerRadius="10" Padding="8,3" Margin="0,0,8,0" VerticalAlignment="Center">
-                        <TextBlock ToolTip="Indica si el emulador está en ejecución." x:Name="TxtBizHawkStatus" Text="BizHawk: Detenido" FontSize="11" Foreground="#FDA4AF" FontWeight="SemiBold"/>
-                    </Border>
-                    <Border x:Name="PillTikTok" Background="#3F1D2B" CornerRadius="10" Padding="8,3" Margin="0,0,8,0" VerticalAlignment="Center">
-                        <TextBlock ToolTip="Indica si la aplicación está conectada a TikTok LIVE." x:Name="TxtTikTokStatus" Text="TikTok: Desconectado" FontSize="11" Foreground="#FDA4AF" FontWeight="SemiBold"/>
-                    </Border>
-                    <Border x:Name="PillViewers" Background="#1E293B" CornerRadius="10" Padding="8,3" VerticalAlignment="Center" Visibility="Collapsed">
-                        <TextBlock ToolTip="Cantidad de espectadores que informa TikTok." x:Name="TxtViewers" Text="👁 0" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                    </Border>
                 </StackPanel>
-
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-                    <Button ToolTip="Abre las novedades y las opciones para instalar la actualización." x:Name="BtnUpdateAlert" Content="⬆ Nueva Versión" Style="{StaticResource TikTokButton}"
-                            Margin="0,0,6,0" Padding="8,5" FontSize="11" Visibility="Collapsed" Click="BtnUpdateAlert_Click"/>
-                    <Button ToolTip="Inicia el juego o continúa la partida seleccionada cuando estén listos los cuatro pasos." x:Name="BtnPlay" Content="▶ Jugar" Style="{StaticResource PrimaryButton}"
-                            Margin="0,0,6,0" Padding="8,5" FontSize="11" Click="BtnStartBizHawk_Click"/>
-                    <Button ToolTip="Guarda y detiene la partida actual." x:Name="BtnStopGame" Content="⏹ Detener" Style="{StaticResource ModernButton}"
-                            Margin="0,0,6,0" Padding="8,5" FontSize="11" Visibility="Collapsed" Click="BtnStopBizHawk_Click"/>
-                    <Button ToolTip="Pausa o reanuda la partida. Los efectos quedan en espera mientras está pausada." x:Name="BtnSessionPause" Content="Pausar partida" Style="{StaticResource ModernButton}"
-                            Margin="0,0,6,0" Padding="8,5" FontSize="11" Visibility="Collapsed" Click="BtnPause_Click"/>
-                    <Button x:Name="BtnMarkComplete" Content="✓ Meta cumplida" Style="{StaticResource ModernButton}"
-                            Margin="0,0,6,0" Padding="8,5" FontSize="11" Visibility="Collapsed"
-                            ToolTip="Guarda el juego actual y retíralo de la rotación de esta partida" Click="BtnMarkComplete_Click"/>
-                    <Button ToolTip="Muestra u oculta el panel de configuración." x:Name="BtnToggleConfig" Content="⚙️ Panel" Style="{StaticResource ModernButton}"
-                            Margin="0,0,6,0" Padding="8,5" FontSize="11" Click="BtnToggleConfig_Click"/>
-                    <Button ToolTip="Muestra u oculta el chat y las alertas de TikTok." x:Name="BtnToggleChat" Content="💬 Chat" Style="{StaticResource ModernButton}"
-                            Margin="0,0,6,0" Padding="8,5" FontSize="11" Click="BtnToggleChat_Click"/>
-                    <Button ToolTip="Abre efectos de prueba para aplicarlos al juego activo." x:Name="BtnQuickTests" Content="Pruebas rápidas" Style="{StaticResource ModernButton}"
-                            Padding="8,5" FontSize="11" Click="BtnQuickTests_Click"/>
-                    <CheckBox ToolTip="Prueba efectos automáticamente con TikTok desconectado." x:Name="ChkAutoTestEffects" Content="Prueba automática" Margin="8,0,0,0"
-                              VerticalAlignment="Center" Click="AutoTestEffects_Changed"/>
-                </StackPanel>
+                <Border x:Name="PillBizHawk" Background="#3F1D2B" CornerRadius="10" Padding="8,3" Margin="0,0,8,4" VerticalAlignment="Center">
+                    <TextBlock ToolTip="Indica si el emulador está en ejecución." x:Name="TxtBizHawkStatus" Text="BizHawk: Detenido" FontSize="11" Foreground="#FDA4AF" FontWeight="SemiBold"/>
+                </Border>
+                <Border x:Name="PillTikTok" Background="#3F1D2B" CornerRadius="10" Padding="8,3" Margin="0,0,8,4" VerticalAlignment="Center">
+                    <TextBlock ToolTip="Indica si la aplicación está conectada a TikTok LIVE." x:Name="TxtTikTokStatus" Text="TikTok: Desconectado" FontSize="11" Foreground="#FDA4AF" FontWeight="SemiBold"/>
+                </Border>
+                <Border x:Name="PillViewers" Background="#1E293B" CornerRadius="10" Padding="8,3" Margin="0,0,8,4" VerticalAlignment="Center" Visibility="Collapsed">
+                    <TextBlock ToolTip="Cantidad de espectadores que informa TikTok." x:Name="TxtViewers" Text="👁 0" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                </Border>
+                <Button ToolTip="Abre las novedades y las opciones para instalar la actualización." x:Name="BtnUpdateAlert" Content="⬆ Nueva Versión" Style="{StaticResource TikTokButton}"
+                        Margin="0,0,6,4" Padding="8,5" FontSize="11" Visibility="Collapsed" Click="BtnUpdateAlert_Click"/>
+                <Button ToolTip="Inicia el juego o continúa la partida seleccionada cuando estén listos los cuatro pasos." x:Name="BtnPlay" Content="▶ Jugar" Style="{StaticResource PrimaryButton}"
+                        Margin="0,0,6,4" Padding="8,5" FontSize="11" Click="BtnStartBizHawk_Click"/>
+                <Button ToolTip="Guarda y detiene la partida actual." x:Name="BtnStopGame" Content="⏹ Detener" Style="{StaticResource ModernButton}"
+                        Margin="0,0,6,4" Padding="8,5" FontSize="11" Visibility="Collapsed" Click="BtnStopBizHawk_Click"/>
+                <Button ToolTip="Pausa o reanuda la partida. Los efectos quedan en espera mientras está pausada." x:Name="BtnSessionPause" Content="Pausar partida" Style="{StaticResource ModernButton}"
+                        Margin="0,0,6,4" Padding="8,5" FontSize="11" Visibility="Collapsed" Click="BtnPause_Click"/>
+                <Button x:Name="BtnMarkComplete" Content="✓ Meta cumplida" Style="{StaticResource ModernButton}"
+                        Margin="0,0,6,4" Padding="8,5" FontSize="11" Visibility="Collapsed"
+                        ToolTip="Guarda el juego actual y retíralo de la rotación de esta partida" Click="BtnMarkComplete_Click"/>
+                <Button ToolTip="Muestra u oculta el panel de configuración." x:Name="BtnToggleConfig" Content="⚙️ Panel" Style="{StaticResource ModernButton}"
+                        Margin="0,0,6,4" Padding="8,5" FontSize="11" Click="BtnToggleConfig_Click"/>
+                <Button ToolTip="Muestra u oculta el chat y las alertas de TikTok." x:Name="BtnToggleChat" Content="💬 Chat" Style="{StaticResource ModernButton}"
+                        Margin="0,0,6,4" Padding="8,5" FontSize="11" Click="BtnToggleChat_Click"/>
+                <Button ToolTip="Abre efectos de prueba para aplicarlos al juego activo." x:Name="BtnQuickTests" Margin="0,0,6,4" Content="Pruebas rápidas" Style="{StaticResource ModernButton}"
+                        Padding="8,5" FontSize="11" Click="BtnQuickTests_Click"/>
+                <CheckBox ToolTip="Prueba efectos automáticamente con TikTok desconectado." x:Name="ChkAutoTestEffects" Content="Prueba automática" Margin="2,0,4,4"
+                          VerticalAlignment="Center" Click="AutoTestEffects_Changed"/>
             </WrapPanel>
         </Border>
 
@@ -65,7 +62,7 @@
                 <Button ToolTip="Descarga e instala la versión nueva desde la aplicación." x:Name="BtnBannerInstall" DockPanel.Dock="Right" Content="⬇ Actualizar ahora"
                         Style="{StaticResource PrimaryButton}" Padding="10,4" FontSize="12" Click="BtnUpdateNow_Click"/>
                 <TextBlock ToolTip="Indica la versión más reciente que puedes instalar." x:Name="TxtBannerUpdate" Text="¡Hay una nueva versión disponible!" VerticalAlignment="Center"
-                           Foreground="#E0F2FE" FontWeight="SemiBold"/>
+                           Foreground="#E0F2FE" FontWeight="SemiBold" TextWrapping="Wrap"/>
             </DockPanel>
         </Border>
 
@@ -603,7 +600,7 @@
 
                     <DockPanel Grid.Row="0" Margin="0,0,0,8">
                         <Button DockPanel.Dock="Right" Content="🧹" ToolTip="Limpiar chat" Style="{StaticResource ModernButton}" Padding="6,2" Click="BtnClearChat_Click"/>
-                        <TextBlock x:Name="LblChatHeader" Text="💬 Chat y Alertas de TikTok" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="LblChatHeader" Text="💬 Chat y Alertas de TikTok" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                     </DockPanel>
 
                     <!-- Latest Donation Alert Banner -->

@@ -1,6 +1,13 @@
 {
-  "currentVersion": "2.2.2",
+  "currentVersion": "2.2.3",
   "versions": [
+    {
+      "version": "2.2.3",
+      "tag": "v2.2.3",
+      "installer": "ShufflerPilotControl-Setup-v2.2.3.exe",
+      "releaseUrl": "https://github.com/Nirvanatistos/ShufflerPilotControl/releases/tag/v2.2.3",
+      "notes": "Inicio maximizado y ajuste automático del espacio."
+    },
     {
       "version": "2.2.2",
       "tag": "v2.2.2",
