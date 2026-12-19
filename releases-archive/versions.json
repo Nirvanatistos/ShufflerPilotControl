@@ -1,6 +1,13 @@
 {
-  "currentVersion": "2.1.2",
+  "currentVersion": "2.1.3",
   "versions": [
+    {
+      "version": "2.1.3",
+      "tag": "v2.1.3",
+      "installer": "ShufflerPilotControl-Setup-v2.1.3.exe",
+      "releaseUrl": "https://github.com/Nirvanatistos/ShufflerPilotControl/releases/tag/v2.1.3",
+      "notes": "Correcciones en las pruebas rápidas y los efectos de velocidad."
+    },
     {
       "version": "2.1.2",
       "tag": "v2.1.2",

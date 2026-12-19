@@ -250,7 +250,16 @@ public partial class MainWindow
             };
             button.Click += (_, _) =>
             {
-                ExecuteEffect(effect, "Simulador");
+                if (_bizhawk.ReadStatus() is { Paused: true } or { SessionPaused: true } || _sessionPauseRequested)
+                {
+                    result.Text = "Reanuda la partida antes de probar un efecto.";
+                    return;
+                }
+                if (ExecuteEffect(effect, "Prueba rápida"))
+                {
+                    dialog.Close();
+                    return;
+                }
                 result.Text = TxtSimResult.Text;
             };
             panel.Children.Add(button);

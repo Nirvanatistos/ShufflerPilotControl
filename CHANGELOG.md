@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 2.1.3
+
+- «Pruebas rápidas» vuelve al juego al enviar el efecto y avisa si la partida está en pausa.
+- Los efectos de velocidad conservan su duración aunque se guarde la partida y el turbo deja de adelantar el siguiente cambio automático.
+
 ## 2.1.2
 
 - La ventana de novedades muestra el registro de cambios de todas las versiones instaladas en el salto, agrupado por versión.

@@ -201,7 +201,7 @@ local function write_status()
 	local rom_hash = is_rom_loaded() and gameinfo.getromhash() or ''
 	local fc = (config and config.frame_count) or 0
 	local cgf = (config and config.game_frame_count and config.current_game and config.game_frame_count[config.current_game]) or 0
-	local rem_frames = math.max(0, (next_swap_time or 0) - fc)
+	local rem_frames = math.ceil(math.max(0, (next_swap_time or 0) - fc))
 	if next_swap_time == math.huge then rem_frames = -1 end
 
 	local active_names = {}
@@ -461,6 +461,14 @@ local function update_speed_timer()
 	speed_until = nil
 	set_speed(100)
 	return true
+end
+
+local function adjust_swap_clock()
+	-- Shuffler counts emulated frames. During speed effects count their
+	-- equivalent at normal speed so turbo does not cut the effect short.
+	if current_speed ~= 100 and next_swap_time and next_swap_time < math.huge then
+		next_swap_time = next_swap_time + 1 - 100 / current_speed
+	end
 end
 
 function plugin.poll_paused()
@@ -728,6 +736,7 @@ function plugin.on_frame(data, settings)
 	if stream_paused then return end
 	process_inbox()
 	update_speed_timer()
+	adjust_swap_clock()
 	local goal = goal_pressed()
 	if goal and not goal_key_down and running and frames_since_restart > 15 then
 		goal_key_down = true
@@ -744,15 +753,12 @@ function plugin.on_frame(data, settings)
 end
 
 function plugin.on_game_save(data, settings)
-	speed_until = nil
-	if current_speed ~= 100 then
-		current_speed = 100
-		client.speedmode(100)
-	end
 	write_status()
 end
 
 function plugin.on_complete(data, settings)
+	speed_until = nil
+	if current_speed ~= 100 then set_speed(100) end
 	write_status()
 end
 
