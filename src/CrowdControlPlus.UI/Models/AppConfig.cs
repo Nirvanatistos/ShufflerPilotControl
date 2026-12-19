@@ -20,6 +20,7 @@ public class AppConfig
     public List<GiftRule> GiftRules { get; set; } = new();
     public string Theme { get; set; } = "Oscuro";
     public bool EnableShuffler { get; set; } = true;
+    public bool GiftSetupConfirmed { get; set; }
     public bool EnableUniversalEffects { get; set; } = true;
     public HashSet<string> ConfirmedControllers { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, string> VerifiedGames { get; set; } = new();

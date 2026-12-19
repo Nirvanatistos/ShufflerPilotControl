@@ -12,6 +12,10 @@ public partial class MainWindow
 {
     private bool _sessionPauseRequested;
     private bool _loadingSessions;
+    private bool _configuringControls;
+    private string? _workingSession;
+    private string? _sessionToReplace;
+    private string? _newSessionName;
     private int _lastCountdownSound;
 
     private void LoadSessionOptions()
@@ -45,27 +49,96 @@ public partial class MainWindow
     private void CreateSession_Click(object sender, RoutedEventArgs e)
     {
         string name = TxtSessionName.Text.Trim();
-        if (name.Length is < 1 or > 60)
+        string? action = (sender as Button)?.Tag as string;
+        bool rename = action == "rename";
+        if (name.Length > 60 || rename && name.Length == 0)
         {
-            MessageBox.Show("Escribe un nombre de entre 1 y 60 caracteres.", "Partidas guardadas");
+            MessageBox.Show(this, "Escribe un nombre de entre 1 y 60 caracteres.", "Partidas guardadas");
             return;
         }
         try
         {
-            _cfg.SavedSession = _bizhawk.CreateSession(name, (sender as Button)?.Tag as string == "copy" ? _cfg.SavedSession : null);
-            _store.SaveConfig(_cfg);
+            if (rename)
+            {
+                _bizhawk.RenameSession(_cfg.SavedSession, name);
+                RefreshSavedSessions();
+            }
+            else
+            {
+                if (!string.IsNullOrEmpty(name) && _bizhawk.GetSessions().Any(item =>
+                    item.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+                    throw new InvalidOperationException("Ya existe una partida con ese nombre. Usa otro o deja el campo vacío.");
+                if (action == "copy")
+                {
+                    if (!_bizhawk.HasSession(_cfg.SavedSession))
+                        throw new InvalidOperationException("Selecciona una partida guardada para copiarla.");
+                    string working = _bizhawk.CreateWorkingSession(_cfg.SavedSession);
+                    _cfg.SavedSession = _bizhawk.CommitWorkingSession(working, null, name.Length == 0 ? DefaultSessionName() : name);
+                    _store.SaveConfig(_cfg);
+                    RefreshSavedSessions();
+                }
+                else StartGame(fresh: true, sessionName: name);
+            }
             TxtSessionName.Clear();
-            RefreshSavedSessions();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            MessageBox.Show(ex.Message, "Partidas guardadas");
+            MessageBox.Show(this, ex.Message, "Partidas guardadas");
+        }
+    }
+
+    private string DefaultSessionName()
+    {
+        string prefix = $"Partida · {DateTime.Now:dd-MM-yyyy HH-mm}";
+        var names = _bizhawk.GetSessions().Select(item => item.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        string name = prefix;
+        for (int number = 2; names.Contains(name); number++) name = $"{prefix} ({number})";
+        return name;
+    }
+
+    private bool FinishSession(bool save)
+    {
+        try
+        {
+            if (save && _workingSession != null && _bizhawk.IsRunning && !_bizhawk.SaveActiveGame())
+                throw new IOException("No se pudo guardar el estado. Puedes volver a intentar o continuar la partida.");
+
+            _bizhawk.Stop(save: false);
+            if (_workingSession != null)
+            {
+                if (save)
+                {
+                    string name = _newSessionName ?? _bizhawk.GetSessions()
+                        .FirstOrDefault(item => item.Id == _sessionToReplace && item.Id.Length > 0)?.Name ?? DefaultSessionName();
+                    _cfg.SavedSession = _bizhawk.CommitWorkingSession(_workingSession, _sessionToReplace, name);
+                    _workingSession = null;
+                    _store.SaveConfig(_cfg);
+                    RefreshSavedSessions();
+                }
+                else
+                {
+                    _bizhawk.DiscardWorkingSession(_workingSession);
+                    _workingSession = null;
+                }
+            }
+
+            _configuringControls = false;
+            _sessionToReplace = null;
+            _newSessionName = null;
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            MessageBox.Show(this, ex.Message, "Partidas guardadas");
+            return false;
         }
     }
 
     private void UpdateContinueButton()
     {
         bool saved = _bizhawk.HasSession(_cfg.SavedSession);
+        BtnRenameSession.IsEnabled = saved && _cfg.SavedSession.Length > 0;
+        BtnCopySession.IsEnabled = saved;
         bool en = _cfg.Language == "en";
         BtnPlay.Content = saved ? (en ? "▶ Continue" : "▶ Continuar partida") : (en ? "▶ Play" : "▶ Jugar");
         BtnStartBizHawk.Content = BtnPlay.Content;

@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using ShufflerPilotControl.Models;
 using ShufflerPilotControl.Services;
 
@@ -12,6 +13,7 @@ public partial class MainWindow
     private List<RomScanItem>? _probeGames;
     private int _probeCompleted;
     private DateTime _probeProgress;
+    private (int Step, bool Idle, bool Controls, bool Ready, bool CanConnect, bool CanConfirmGifts)? _setupButtons;
 
     private void LoadSetupOptions()
     {
@@ -46,29 +48,93 @@ public partial class MainWindow
         return _cfg.EnableUniversalEffects && _gamesCatalog.UniversalEffects.Contains(effect);
     }
 
+    private bool HasActiveGiftRule() => _cfg.GiftRules.Any(rule => rule.Enabled &&
+        rule.MatchType != RuleMatchType.ChatCommand &&
+        FindEffect(rule.GameId, rule.EffectId) is { } effect && IsEffectEnabled(effect));
+
+    private int SetupStep(IReadOnlyList<RomScanItem> games)
+    {
+        if (games.Count == 0) return 0;
+        if (games.Any(game => game.ActualSystem.Length == 0)) return 1;
+        if (games.Any(game => !_cfg.ConfirmedControllers.Contains(game.ActualSystem))) return 2;
+        return _cfg.GiftSetupConfirmed && HasActiveGiftRule() ? 4 : 3;
+    }
+
     private string? GetSetupIssue()
     {
         var games = IncludedGames();
-        if (games.Count == 0) return "Importa un juego para empezar.";
-        if (games.Any(game => game.ActualSystem.Length == 0)) return "Usa «Probar arranque» para verificar los juegos de la biblioteca.";
-        var systems = games.Select(game => game.ActualSystem).Distinct().Where(system => !_cfg.ConfirmedControllers.Contains(system)).ToArray();
-        if (systems.Length > 0) return $"Prueba y confirma los controles de {string.Join(", ", systems)}.";
-        if (!_cfg.EnableShuffler && !_cfg.EnableUniversalEffects)
-            return "Activa al menos una función para tu sesión.";
-        if (_cfg.EnableUniversalEffects)
+        return SetupStep(games) switch
         {
-            if (!_cfg.GiftRules.Any(rule => rule.Enabled && rule.MatchType != RuleMatchType.ChatCommand &&
-                FindEffect(rule.GameId, rule.EffectId) is { } effect && IsEffectEnabled(effect))) return "Asigna al menos un regalo a un efecto activo que puedas usar con tus juegos.";
-        }
-        if (_cfg.EnableShuffler && !_cfg.EnableUniversalEffects && games.Count < 2)
-            return "Importa al menos dos juegos para usar los cambios de juego.";
-        return null;
+            0 => "1 de 4 · Importa tus juegos.",
+            1 => "2 de 4 · Prueba el arranque de los juegos incluidos.",
+            2 => "3 de 4 · Configura y confirma los controles de cada consola.",
+            3 when !_cfg.EnableShuffler && !_cfg.EnableUniversalEffects => "Activa cambios de juego o efectos universales.",
+            3 => "4 de 4 · Asigna al menos un regalo a un efecto activo y confirma la asignación.",
+            4 when _cfg.EnableShuffler && !_cfg.EnableUniversalEffects && games.Count < 2 =>
+                "Importa al menos dos juegos para usar los cambios de juego.",
+            _ => null
+        };
     }
+
+    private static readonly Brush PendingStepBrush = new SolidColorBrush(Color.FromRgb(153, 27, 27));
+    private static readonly Brush CompletedStepBrush = new SolidColorBrush(Color.FromRgb(22, 101, 52));
 
     private void UpdateSetupStatus()
     {
-        if (_probeGames != null || _importing) return;
-        TxtSetupStatus.Text = GetSetupIssue() ?? "Sesión preparada. Puedes jugar o conectar tu directo de TikTok.";
+        if (_probeGames == null && !_importing)
+            TxtSetupStatus.Text = GetSetupIssue() ?? "Configuración completa. Puedes jugar o conectar TikTok.";
+        UpdateSetupButtons();
+    }
+
+    private void UpdateSetupButtons()
+    {
+        var games = IncludedGames();
+        int step = SetupStep(games);
+        bool idle = !_importing && !_bizhawk.IsRunning && _probeGames == null;
+        bool controls = _configuringControls && _sessionStarted;
+        bool ready = step == 4 && (!_cfg.EnableShuffler || _cfg.EnableUniversalEffects || games.Count >= 2);
+        bool connect = _tikTokConnected || ready && !_configuringControls;
+        bool confirmGifts = step >= 3 && HasActiveGiftRule();
+        var state = (step, idle, controls, ready, connect, confirmGifts);
+        if (_setupButtons == state) return;
+        _setupButtons = state;
+        var buttons = new[] { BtnSetupImport, BtnProbeGames, BtnConfirmControls, BtnSetupGifts };
+        for (int index = 0; index < buttons.Length; index++)
+        {
+            var button = buttons[index];
+            if (index <= step)
+            {
+                button.Foreground = Brushes.White;
+                button.Background = index == step ? PendingStepBrush : CompletedStepBrush;
+            }
+            else
+            {
+                button.SetResourceReference(Control.ForegroundProperty, "TextPrimary");
+                button.SetResourceReference(Control.BackgroundProperty, "BgCard");
+            }
+            button.IsEnabled = (idle && index <= step) || (index == 2 && controls);
+            button.ToolTip = index < step ? "Paso completado" : index == step ? "Siguiente paso requerido" : "Completa primero el paso anterior";
+        }
+        BtnPlay.IsEnabled = BtnStartBizHawk.IsEnabled = BtnNewSession.IsEnabled = idle && ready;
+        BtnConnectTikTok.IsEnabled = connect;
+        BtnConfirmGiftSetup.IsEnabled = confirmGifts;
+        BtnQuickTests.IsEnabled = step == 4 && !_configuringControls && _probeGames == null;
+    }
+
+    private void BtnConfirmGiftSetup_Click(object sender, RoutedEventArgs e)
+    {
+        if (SetupStep(IncludedGames()) < 3 || !HasActiveGiftRule()) return;
+        _cfg.GiftSetupConfirmed = true;
+        _store.SaveConfig(_cfg);
+        MainTabs.SelectedItem = TabLiveItem;
+        UpdateSetupStatus();
+    }
+
+    private void GiftSetupChanged()
+    {
+        _cfg.GiftSetupConfirmed = false;
+        SaveUiToConfig();
+        UpdateSetupStatus();
     }
 
     private void ApplyGameVerification()
@@ -105,17 +171,17 @@ public partial class MainWindow
 
     private void BtnConfirmControls_Click(object sender, RoutedEventArgs e)
     {
-        if (_probeGames != null) return;
+        if (SetupStep(IncludedGames()) < 2 || _probeGames != null) return;
         if (_bizhawk.IsRunning)
         {
-            if (_bizhawk.ReadStatus() is not { Running: true, SystemId: not "NULL" } game) return;
+            if (!_configuringControls || _bizhawk.ReadStatus() is not { Running: true, SystemId: not "NULL" } game) return;
             if (MessageBox.Show($"Abre Config → Controllers en el área de juego y prueba el teclado o mando. ¿Confirmas que funcionan los controles de {game.SystemId}?",
                 "Controles", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
             _cfg.ConfirmedControllers.Add(game.SystemId);
             SaveUiToConfig();
+            FinishSession(save: false);
+            ResetGameLayout();
             UpdateSetupStatus();
-            var next = NextUnconfirmedGame();
-            if (next != null) TxtSetupStatus.Text += " Detén el juego y pulsa «Configurar controles» para abrir la siguiente plataforma.";
             return;
         }
         var target = NextUnconfirmedGame();
@@ -125,7 +191,7 @@ public partial class MainWindow
                 ? "Ya confirmaste los controles de las plataformas probadas." : "Primero importa y prueba el arranque de tus juegos.";
             return;
         }
-        StartGame(target.FileName, showPanel: true);
+        StartGame(target.FileName, showPanel: true, controlsOnly: true);
         TxtSetupStatus.Text = $"Configura y prueba el mando o teclado de {target.ActualSystem} desde Config → Controllers. Después pulsa «Confirmar controles».";
     }
 

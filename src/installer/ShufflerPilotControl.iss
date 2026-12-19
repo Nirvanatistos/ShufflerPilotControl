@@ -1,6 +1,6 @@
 ﻿; ShufflerPilotControl Installer Script (Inno Setup 6)
 #define MyAppName "ShufflerPilotControl"
-#define MyAppVersion "2.1.3"
+#define MyAppVersion "2.2.0"
 #define MyAppPublisher "Nirvanatistos"
 #define MyAppURL "https://github.com/Nirvanatistos/ShufflerPilotControl"
 #define MyAppExeName "ShufflerPilotControl.exe"

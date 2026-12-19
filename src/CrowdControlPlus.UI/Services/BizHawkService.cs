@@ -46,11 +46,8 @@ public class BizHawkService : IDisposable
         }
     }
 
-    internal string CreateSession(string name, string? copyFrom)
+    internal string CreateWorkingSession(string? copyFrom)
     {
-        if (IsRunning) throw new InvalidOperationException("Detén la partida antes de crear o copiar otra.");
-        if (GetSessions().Any(session => session.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidOperationException("Ya existe una partida con ese nombre.");
         string id = Guid.NewGuid().ToString("N");
         string directory = Path.Combine(SessionsDirectory, id);
         Directory.CreateDirectory(directory);
@@ -62,8 +59,56 @@ public class BizHawkService : IDisposable
             foreach (var source in Directory.EnumerateFiles(StatesPath(copyFrom)))
                 File.Copy(source, Path.Combine(StatesPath(id), Path.GetFileName(source)));
         }
-        File.WriteAllText(Path.Combine(directory, "name.txt"), name);
+        if (copyFrom != null)
+        {
+            var checkpoint = SessionPath(copyFrom) is { Length: > 0 } path
+                ? Path.Combine(_store.ShufflerDir, path, "checkpoint.state")
+                : Path.Combine(IpcDir, "checkpoint.state");
+            if (File.Exists(checkpoint)) File.Copy(checkpoint, Path.Combine(directory, "checkpoint.state"));
+        }
         return id;
+    }
+
+    internal void RenameSession(string id, string name)
+    {
+        if (SessionPath(id).Length == 0 || !HasSession(id))
+            throw new InvalidOperationException("Selecciona una partida guardada.");
+        if (GetSessions().Any(session => session.Id != id && session.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException("Ya existe una partida con ese nombre.");
+        File.WriteAllText(Path.Combine(SessionsDirectory, id, "name.txt"), name);
+    }
+
+    internal string CommitWorkingSession(string id, string? replaceId, string name)
+    {
+        if (SessionPath(id).Length == 0 || !HasSession(id))
+            throw new InvalidOperationException("No se encontró el estado de la partida.");
+        var source = Path.Combine(SessionsDirectory, id);
+        File.WriteAllText(Path.Combine(source, "name.txt"), name);
+        if (replaceId == null || SessionPath(replaceId).Length == 0) return id;
+
+        var destination = Path.Combine(SessionsDirectory, replaceId);
+        var backup = Path.Combine(SessionsDirectory, Guid.NewGuid().ToString("N"));
+        Directory.Move(destination, backup);
+        try { Directory.Move(source, destination); }
+        catch
+        {
+            Directory.Move(backup, destination);
+            throw;
+        }
+        try { DiscardWorkingSession(Path.GetFileName(backup)); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        return replaceId;
+    }
+
+    internal void DiscardWorkingSession(string id)
+    {
+        if (SessionPath(id).Length == 0) return;
+        var root = Path.GetFullPath(SessionsDirectory);
+        var target = Path.GetFullPath(Path.Combine(root, id));
+        if (!string.Equals(Path.GetDirectoryName(target), root, StringComparison.OrdinalIgnoreCase) ||
+            !Directory.Exists(target) || File.GetAttributes(target).HasFlag(FileAttributes.ReparsePoint)) return;
+        Directory.Delete(target, recursive: true);
     }
 
     internal bool HasSession(string id) => File.Exists(SessionConfig(id));
@@ -94,7 +139,8 @@ public class BizHawkService : IDisposable
             .ToList()!;
     }
 
-    public void Launch(AppConfig cfg, IReadOnlyList<RomScanItem> games, bool probe = false, string? firstGame = null)
+    public void Launch(AppConfig cfg, IReadOnlyList<RomScanItem> games, bool probe = false, string? firstGame = null,
+        string? sessionOverride = null, bool controlsOnly = false)
     {
         if (IsRunning) return;
         Stop();
@@ -134,14 +180,15 @@ public class BizHawkService : IDisposable
         else
         {
             File.Delete(probeFlag);
-            PrepareSavestates(cfg.SavedSession);
-            WriteShufflerConfigLua(cfg);
+            var session = sessionOverride ?? cfg.SavedSession;
+            PrepareSavestates(session);
+            WriteShufflerConfigLua(cfg, session);
             var sh = cfg.Shuffler;
             File.WriteAllText(Path.Combine(IpcDir, "session-options.lua"),
                 $"return {{ countdown = {LuaBoolean(sh.ShowCountdown)}, input_corner = \"{EscapeLua(cfg.InputCorner)}\", " +
-                $"session = \"{SessionPath(cfg.SavedSession)}\", hotkey = \"{EscapeLua(sh.CompleteHotkey)}\", " +
+                $"session = \"{SessionPath(session)}\", hotkey = \"{EscapeLua(sh.CompleteHotkey)}\", " +
                 $"min_swap = {Math.Min(sh.MinSwapSeconds, sh.MaxSwapSeconds)}, max_swap = {Math.Max(sh.MinSwapSeconds, sh.MaxSwapSeconds)}, " +
-                $"auto_shuffle = {LuaBoolean(sh.AutoShuffle && cfg.EnableShuffler)}, shuffle_enabled = {LuaBoolean(cfg.EnableShuffler)}, " +
+                $"auto_shuffle = {LuaBoolean(!controlsOnly && sh.AutoShuffle && cfg.EnableShuffler)}, shuffle_enabled = {LuaBoolean(!controlsOnly && cfg.EnableShuffler)}, " +
                 $"random_order = {LuaBoolean(sh.RandomOrder)}, output_files = {sh.OutputFilesMode} }}");
         }
 
@@ -205,21 +252,37 @@ public class BizHawkService : IDisposable
         source.CopyTo(destination);
     }
 
-    public void Stop()
+    internal bool SaveActiveGame()
+    {
+        if (!IsRunning) return false;
+        var reply = Path.Combine(IpcDir, "save-reply.txt");
+        File.Delete(reply);
+        File.WriteAllText(Path.Combine(IpcDir, "save-request.flag"), "");
+        var wait = Stopwatch.StartNew();
+        while (IsRunning && wait.ElapsedMilliseconds < 3500)
+        {
+            if (File.Exists(reply))
+            {
+                try
+                {
+                    string result = File.ReadAllText(reply);
+                    if (result is "ok" or "error") return result == "ok";
+                }
+                catch (IOException) { }
+            }
+            Thread.Sleep(25);
+        }
+        return false;
+    }
+
+    public void Stop(bool save = true)
     {
         try
         {
             if (_emuProc is { HasExited: false })
             {
-                if (ReadStatus() is { Running: true, SystemId: not "NULL" })
-                {
-                    string reply = Path.Combine(IpcDir, "save-reply.txt");
-                    File.Delete(reply);
-                    File.WriteAllText(Path.Combine(IpcDir, "save-request.flag"), "");
-                    var wait = Stopwatch.StartNew();
-                    while (!File.Exists(reply) && !_emuProc.HasExited && wait.ElapsedMilliseconds < 2500)
-                        Thread.Sleep(25);
-                }
+                if (save && ReadStatus() is { Running: true, SystemId: not "NULL" })
+                    SaveActiveGame();
                 if (_emuWindow != IntPtr.Zero)
                     PostMessage(_emuWindow, 0x0010, IntPtr.Zero, IntPtr.Zero); // WM_CLOSE
                 else
@@ -248,10 +311,10 @@ public class BizHawkService : IDisposable
             File.Delete(cfgLua);
     }
 
-    public void WriteShufflerConfigLua(AppConfig cfg)
+    public void WriteShufflerConfigLua(AppConfig cfg, string? session = null)
     {
         var sh = cfg.Shuffler;
-        var configLuaPath = SessionConfig(cfg.SavedSession);
+        var configLuaPath = SessionConfig(session ?? cfg.SavedSession);
 
         // If resuming and config.lua already exists, let shuffler keep existing state and apply live updates after launch
         if (File.Exists(configLuaPath))

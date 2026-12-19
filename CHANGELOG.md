@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 2.2.0
+
+- Preparación guiada en cuatro pasos. Rojo indica el siguiente paso y verde indica que está listo. Jugar queda bloqueado hasta completar la preparación.
+- «Nueva partida» empieza sin pedir un nombre. Al guardar se asigna un nombre basado en la fecha y hora, que puedes cambiar después.
+- Al cerrar con una partida en curso, puedes guardar, descartar los avances nuevos o cancelar el cierre.
+
 ## 2.1.3
 
 - «Pruebas rápidas» vuelve al juego al enviar el efecto y avisa si la partida está en pausa.

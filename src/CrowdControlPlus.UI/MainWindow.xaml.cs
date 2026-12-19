@@ -120,6 +120,21 @@ public partial class MainWindow : Window
             e.Cancel = true;
             return;
         }
+        if (_workingSession != null && !_configuringControls && HasActiveGame())
+        {
+            var answer = MessageBox.Show(this, "Hay una partida en curso. ¿Quieres guardarla antes de salir?",
+                "Cerrar ShufflerPilotControl", MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Yes);
+            if (answer == MessageBoxResult.Cancel || !FinishSession(answer == MessageBoxResult.Yes))
+            {
+                e.Cancel = true;
+                return;
+            }
+        }
+        else if (_workingSession != null && !FinishSession(save: false))
+        {
+            e.Cancel = true;
+            return;
+        }
         _statusTimer.Stop();
         SaveUiToConfig();
         _tiktok.Dispose();
@@ -458,14 +473,16 @@ public partial class MainWindow : Window
     {
         var l = _cfg.Language;
         bool emuOn = _bizhawk.IsRunning;
-        BtnStartBizHawk.IsEnabled = !emuOn;
+        UpdateSetupButtons();
         BtnStopBizHawk.IsEnabled = emuOn;
         BtnPlay.Visibility = emuOn ? Visibility.Collapsed : Visibility.Visible;
         BtnStopGame.Visibility = emuOn ? Visibility.Visible : Visibility.Collapsed;
         SessionControls.IsEnabled = !emuOn;
-        BtnSessionPause.Visibility = emuOn && _probeGames == null ? Visibility.Visible : Visibility.Collapsed;
+        BtnSessionPause.Visibility = emuOn && _probeGames == null && !_configuringControls ? Visibility.Visible : Visibility.Collapsed;
         if (_embeddedSession && !emuOn)
         {
+            if (_workingSession != null && !FinishSession(save: _sessionStarted && !_configuringControls))
+                return;
             ResetGameLayout();
         }
         else if (_embeddedSession)
@@ -485,7 +502,7 @@ public partial class MainWindow : Window
         if (_probeGames != null) { BtnMarkComplete.Visibility = Visibility.Collapsed; PollGameProbe(); return; }
         BtnForceSwap.IsEnabled = emuOn && _cfg.EnableShuffler;
         var st = _bizhawk.ReadStatus();
-        BtnMarkComplete.Visibility = emuOn && _cfg.EnableShuffler ? Visibility.Visible : Visibility.Collapsed;
+        BtnMarkComplete.Visibility = emuOn && _cfg.EnableShuffler && !_configuringControls ? Visibility.Visible : Visibility.Collapsed;
         BtnMarkComplete.IsEnabled = emuOn && st is { Running: true, Paused: false, SessionPaused: false } && !_sessionPauseRequested;
         if (st is { Running: true, SystemId: not "NULL" }) _sessionStarted = true;
         if (_embeddedSession && (File.Exists(_bizhawk.StartupErrorFile) ||
@@ -693,7 +710,9 @@ public partial class MainWindow : Window
         var status = _bizhawk.ReadStatus();
         string? error = null;
         bool en = _cfg.Language == "en";
-        if (!IsEffectEnabled(eff))
+        if (_configuringControls || _probeGames != null)
+            error = "Termina la prueba de preparación antes de enviar efectos.";
+        else if (!IsEffectEnabled(eff))
             error = en ? "This type of effect is disabled." : "Este tipo de efecto está desactivado en Inicio.";
         else if (!_bizhawk.IsRunning || status is not { Running: true } || status.SystemId == "NULL")
             error = en ? "Start a game to send effects." : "Inicia un juego para enviar efectos.";
@@ -740,12 +759,21 @@ public partial class MainWindow : Window
 
     private void BtnStartBizHawk_Click(object sender, RoutedEventArgs e) => StartGame();
 
-    private void StartGame(string? firstGame = null, bool showPanel = false)
+    private void StartGame(string? firstGame = null, bool showPanel = false, bool controlsOnly = false,
+        bool fresh = false, string? sessionName = null)
     {
-        if (_bizhawk.IsRunning || _importing) return;
+        if (_bizhawk.IsRunning || _importing || _workingSession != null) return;
         SaveUiToConfig();
         ScanRoms();
         var games = IncludedGames();
+        if (controlsOnly)
+            games = games.Where(game => game.FileName == firstGame && game.ActualSystem.Length != 0).ToList();
+        else if (GetSetupIssue() is string issue)
+        {
+            MainTabs.SelectedItem = TabLiveItem;
+            TxtSetupStatus.Text = issue;
+            return;
+        }
         if (games.Count == 0)
         {
             _cfg.ShowConfigPanel = true;
@@ -757,7 +785,11 @@ public partial class MainWindow : Window
 
         try
         {
-            _bizhawk.Launch(_cfg, games, firstGame: firstGame);
+            _configuringControls = controlsOnly;
+            _sessionToReplace = !controlsOnly && !fresh && _bizhawk.HasSession(_cfg.SavedSession) ? _cfg.SavedSession : null;
+            _newSessionName = string.IsNullOrWhiteSpace(sessionName) ? null : sessionName;
+            _workingSession = _bizhawk.CreateWorkingSession(_sessionToReplace);
+            _bizhawk.Launch(_cfg, games, firstGame: firstGame, sessionOverride: _workingSession, controlsOnly: controlsOnly);
             _launchTime = DateTime.UtcNow;
             _embeddedSession = true;
             _cfg.ShowConfigPanel = showPanel;
@@ -766,16 +798,20 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            FinishSession(save: false);
             MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
     private void BtnStopBizHawk_Click(object sender, RoutedEventArgs e)
     {
-        _bizhawk.Stop();
+        if (!FinishSession(save: HasActiveGame() && !_configuringControls && _probeGames == null)) return;
         ResetGameLayout();
         StatusTimer_Tick(null, EventArgs.Empty);
     }
+
+    private bool HasActiveGame() =>
+        _sessionStarted || _bizhawk.ReadStatus() is { Running: true, SystemId: not "NULL" };
 
     private void ResetGameLayout()
     {
@@ -1029,7 +1065,7 @@ public partial class MainWindow : Window
         }
 
         _cfg.GiftRules.Insert(0, rule);
-        SaveUiToConfig();
+        GiftSetupChanged();
         RefreshRulesList();
     }
 
@@ -1038,17 +1074,22 @@ public partial class MainWindow : Window
         if (sender is Button b && b.Tag is string id)
         {
             _cfg.GiftRules.RemoveAll(r => r.Id == id);
-            SaveUiToConfig();
+            GiftSetupChanged();
             RefreshRulesList();
         }
     }
 
-    private void RuleToggle_Click(object sender, RoutedEventArgs e) => SaveUiToConfig();
+    private void RuleToggle_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is CheckBox { DataContext: GiftRuleViewModel item } checkBox)
+            item.Rule.Enabled = checkBox.IsChecked == true;
+        GiftSetupChanged();
+    }
 
     private void BtnLoadPresets_Click(object sender, RoutedEventArgs e)
     {
         _cfg.GiftRules = ConfigStore.BuildRecommendedRules();
-        SaveUiToConfig();
+        GiftSetupChanged();
         RefreshRulesList();
     }
 

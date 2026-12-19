@@ -97,22 +97,21 @@
                                     <WrapPanel x:Name="SessionControls" Margin="0,0,0,8">
                                         <ComboBox x:Name="CmbSavedSession" Width="190" DisplayMemberPath="Name"
                                                   SelectionChanged="SavedSession_Changed" Margin="0,0,8,6"/>
-                                        <TextBox x:Name="TxtSessionName" Width="145" ToolTip="Nombre de la partida nueva o de la copia" Margin="0,0,8,6"/>
-                                        <Button Content="Nueva partida" Style="{StaticResource ModernButton}" Click="CreateSession_Click" Margin="0,0,8,6"/>
-                                        <Button Content="Guardar copia con nombre" Tag="copy" Style="{StaticResource ModernButton}" Click="CreateSession_Click" Margin="0,0,8,6"/>
+                                        <TextBox x:Name="TxtSessionName" Width="145" AutomationProperties.Name="Nombre opcional de la partida"
+                                                 ToolTip="Nombre opcional para una partida nueva o para renombrar la seleccionada" Margin="0,0,8,6"/>
+                                        <Button x:Name="BtnNewSession" Content="Nueva partida" Style="{StaticResource ModernButton}" Click="CreateSession_Click" Margin="0,0,8,6"/>
+                                        <Button x:Name="BtnRenameSession" Content="Renombrar partida" Tag="rename" Style="{StaticResource ModernButton}" Click="CreateSession_Click" Margin="0,0,8,6"/>
+                                        <Button x:Name="BtnCopySession" Content="Guardar copia" Tag="copy" Style="{StaticResource ModernButton}" Click="CreateSession_Click" Margin="0,0,8,6"/>
                                     </WrapPanel>
                                     <WrapPanel>
-                                        <Button Content="Importar juegos" Style="{StaticResource PrimaryButton}" Click="BtnAddRoms_Click" Margin="0,0,8,8"/>
+                                        <Button x:Name="BtnSetupImport" Content="Importar juegos" Style="{StaticResource ModernButton}" Click="BtnAddRoms_Click" Margin="0,0,8,8"/>
                                         <Button x:Name="BtnProbeGames" Content="Probar arranque" Style="{StaticResource ModernButton}" Click="BtnProbeGames_Click" Margin="0,0,8,8"/>
                                         <Button x:Name="BtnConfirmControls" Content="Configurar controles" Style="{StaticResource ModernButton}" Click="BtnConfirmControls_Click" Margin="0,0,8,8"/>
-                                        <Button Content="Asignar regalos" Style="{StaticResource ModernButton}" Click="BtnGoToGifts_Click" Margin="0,0,8,8"/>
+                                        <Button x:Name="BtnSetupGifts" Content="Asignar regalos" Style="{StaticResource ModernButton}" Click="BtnGoToGifts_Click" Margin="0,0,8,8"/>
                                     </WrapPanel>
                                     <WrapPanel Margin="0,4,0,0">
                                         <CheckBox x:Name="ChkEnableShuffler" Content="Cambios de juego" Margin="0,0,12,6" Click="FeatureChanged"/>
                                         <CheckBox x:Name="ChkEnableUniversal" Content="Efectos universales" Margin="0,0,12,6" Click="FeatureChanged"/>
-                                    </WrapPanel>
-                                    <WrapPanel Margin="0,5,0,0">
-
                                     </WrapPanel>
                                 </StackPanel>
                             </Border>
@@ -399,6 +398,9 @@
                             <Border Background="{DynamicResource BgCard}" CornerRadius="8" Padding="12">
                                 <StackPanel>
                                     <TextBlock Text="Reglas Configuradas (activas al instante)" FontWeight="Bold" Foreground="{DynamicResource AccentGreen}" Margin="0,0,0,8"/>
+                                    <Button x:Name="BtnConfirmGiftSetup" Content="Confirmar asignación de regalos"
+                                            Style="{StaticResource PrimaryButton}" Click="BtnConfirmGiftSetup_Click"
+                                            HorizontalAlignment="Left" Margin="0,0,0,10"/>
                                     <ItemsControl x:Name="ListGiftRules">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>

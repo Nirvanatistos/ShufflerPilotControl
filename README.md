@@ -7,9 +7,11 @@ Cambia automáticamente entre tus juegos retro durante una transmisión de TikTo
 ## Instalar y salir en vivo
 
 1. Descarga el instalador para Windows de [GitHub Releases](https://github.com/Nirvanatistos/ShufflerPilotControl/releases/latest). El instalador descarga y verifica BizHawk 2.11.1 desde su publicación oficial.
-2. Abre la aplicación, importa tus ROMs de NES, Super Nintendo, Sega Genesis, Nintendo 64, Game Boy, Game Boy Color o Game Boy Advance y prueba su arranque y controles.
-3. Ajusta el intervalo de cambios y elige una acción para cada regalo en **Regalos y efectos**. Las reglas iniciales incluyen Rosa para velocidad 2× y Helado para cámara lenta.
+2. Sigue los pasos de **Inicio**. El botón rojo indica qué hacer y los verdes están listos. Importa tus ROMs, prueba el arranque y confirma los controles por consola.
+3. Ajusta el intervalo de cambios, elige una acción para cada regalo y pulsa **Confirmar asignación de regalos**. Las reglas iniciales incluyen Rosa para velocidad 2× y Helado para cámara lenta.
 4. Inicia la partida y tu transmisión. Escribe tu usuario de TikTok y pulsa **Conectar TikTok**. Cuando indique que está conectado, los regalos reales que coincidan con tus reglas activarán los efectos.
+
+Pulsa **Nueva partida** para empezar desde cero. Al cerrar puedes guardar o descartar los avances de esa sesión. Las partidas guardadas se pueden continuar o renombrar desde **Inicio**.
 
 Para ensayar sin transmitir, usa **Pruebas rápidas** o **Simulador**. **Prueba automática** se activa manualmente y empieza desactivada.
 
