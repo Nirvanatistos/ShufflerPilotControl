@@ -11,7 +11,9 @@
         "action": "set_speed",
         "percent": 400,
         "durationSeconds": 8
-      }
+      },
+      "descEs": "Ejecuta el juego al 400% durante ocho segundos.",
+      "descEn": "Runs the game at 400% for eight seconds."
     },
     {
       "id": "univ_speed_5x",
@@ -22,7 +24,9 @@
         "action": "set_speed",
         "percent": 500,
         "durationSeconds": 8
-      }
+      },
+      "descEs": "Ejecuta el juego al 500% durante ocho segundos.",
+      "descEn": "Runs the game at 500% for eight seconds."
     },
     {
       "id": "univ_pause",
@@ -32,7 +36,9 @@
       "command": {
         "action": "pause_for",
         "durationSeconds": 3
-      }
+      },
+      "descEs": "Pausa el emulador y reanuda el juego tras tres segundos.",
+      "descEn": "Pauses the emulator and resumes the game after three seconds."
     },
     {
       "id": "univ_restart",
@@ -58,7 +64,9 @@
           "Left"
         ],
         "durationSeconds": 3
-      }
+      },
+      "descEs": "Mantiene pulsada la cruceta hacia la izquierda durante tres segundos.",
+      "descEn": "Holds the D-pad left for three seconds."
     },
     {
       "id": "univ_hold_right",
@@ -72,7 +80,9 @@
           "Right"
         ],
         "durationSeconds": 3
-      }
+      },
+      "descEs": "Mantiene pulsada la cruceta hacia la derecha durante tres segundos.",
+      "descEn": "Holds the D-pad right for three seconds."
     },
     {
       "id": "univ_hold_up",
@@ -86,7 +96,9 @@
           "Up"
         ],
         "durationSeconds": 3
-      }
+      },
+      "descEs": "Mantiene pulsada la cruceta hacia arriba durante tres segundos.",
+      "descEn": "Holds the D-pad up for three seconds."
     },
     {
       "id": "univ_hold_down",
@@ -100,7 +112,9 @@
           "Down"
         ],
         "durationSeconds": 3
-      }
+      },
+      "descEs": "Mantiene pulsada la cruceta hacia abajo durante tres segundos.",
+      "descEn": "Holds the D-pad down for three seconds."
     },
     {
       "id": "univ_speed_2x",

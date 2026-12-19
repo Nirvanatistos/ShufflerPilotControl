@@ -28,4 +28,6 @@ Consulta [Versiones anteriores](releases-archive/) y el [registro de cambios](CH
 - [PirateTok/live-js](https://github.com/PirateTok/live-js), puente para eventos de TikTok LIVE.
 - Logo de inicio aportado por NirvanaRuns. [Avisos de terceros](docs/licencias/).
 
-La interfaz se compila con .NET 8 para Windows. Para generar el instalador, publica la interfaz en src/CrowdControlPlus.UI/publish/local, prepara en App el motor de authorblues y Node.js 24.13.0 con las dependencias instaladas desde src/tiktok-bridge, y compila src/installer/ShufflerPilotControl.iss con Inno Setup 6.
+Acerca el puntero a un botón o campo para ver su explicación. Las opciones avanzadas están a la vista en **Juegos** y los efectos disponibles se aplican al juego activo.
+
+La interfaz se compila con .NET 8 para Windows. Para generar el instalador, publica el proyecto de interfaz en su carpeta publish/local, prepara en App el motor de authorblues y Node.js 24.13.0 con las dependencias instaladas desde src/tiktok-bridge, y compila src/installer/ShufflerPilotControl.iss con Inno Setup 6.

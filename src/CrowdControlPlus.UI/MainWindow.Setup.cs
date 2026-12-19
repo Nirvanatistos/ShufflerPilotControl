@@ -50,7 +50,7 @@ public partial class MainWindow
 
     private bool HasActiveGiftRule() => _cfg.GiftRules.Any(rule => rule.Enabled &&
         rule.MatchType != RuleMatchType.ChatCommand &&
-        FindEffect(rule.GameId, rule.EffectId) is { } effect && IsEffectEnabled(effect));
+        FindEffect(rule.EffectId) is { } effect && IsEffectEnabled(effect));
 
     private int SetupStep(IReadOnlyList<RomScanItem> games)
     {
@@ -113,7 +113,15 @@ public partial class MainWindow
                 button.SetResourceReference(Control.BackgroundProperty, "BgCard");
             }
             button.IsEnabled = (idle && index <= step) || (index == 2 && controls);
-            button.ToolTip = index < step ? "Paso completado" : index == step ? "Siguiente paso requerido" : "Completa primero el paso anterior";
+            string action = index switch
+            {
+                0 => "Añade tus archivos de juego a la biblioteca.",
+                1 => "Comprueba que los juegos incluidos arrancan.",
+                2 => "Abre un juego para configurar y confirmar el mando o teclado de cada consola.",
+                _ => "Vincula los regalos de TikTok a acciones del juego activo."
+            };
+            string status = index < step ? "Paso completado." : index == step ? "Siguiente paso requerido." : "Completa primero el paso anterior.";
+            button.ToolTip = $"{action} {status}";
         }
         BtnPlay.IsEnabled = BtnStartBizHawk.IsEnabled = BtnNewSession.IsEnabled = idle && ready;
         BtnConnectTikTok.IsEnabled = connect;
@@ -311,7 +319,7 @@ public partial class MainWindow
         {
             var button = new Button
             {
-                Content = effect.GetName(_cfg.Language), Margin = new Thickness(0, 0, 8, 8),
+                Content = effect.GetName(_cfg.Language), ToolTip = effect.GetDesc(_cfg.Language), Margin = new Thickness(0, 0, 8, 8),
                 Style = (Style)FindResource("ModernButton")
             };
             button.Click += (_, _) =>

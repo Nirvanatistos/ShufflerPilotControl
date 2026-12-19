@@ -21,38 +21,38 @@
                     <Image x:Name="ImgLogo" Width="28" Height="28" Margin="0,0,10,0"/>
                     <TextBlock Text="ShufflerPilotControl" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
                     <Border Background="#1E293B" CornerRadius="4" Padding="6,2" Margin="8,0,14,0" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtVersionBadge" Text="v1.0.0" FontSize="11" Foreground="{DynamicResource AccentCyan}" FontWeight="SemiBold"/>
+                        <TextBlock ToolTip="Versión instalada de ShufflerPilotControl." x:Name="TxtVersionBadge" Text="v1.0.0" FontSize="11" Foreground="{DynamicResource AccentCyan}" FontWeight="SemiBold"/>
                     </Border>
                     <Border x:Name="PillBizHawk" Background="#3F1D2B" CornerRadius="10" Padding="8,3" Margin="0,0,8,0" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtBizHawkStatus" Text="BizHawk: Detenido" FontSize="11" Foreground="#FDA4AF" FontWeight="SemiBold"/>
+                        <TextBlock ToolTip="Indica si el emulador está en ejecución." x:Name="TxtBizHawkStatus" Text="BizHawk: Detenido" FontSize="11" Foreground="#FDA4AF" FontWeight="SemiBold"/>
                     </Border>
                     <Border x:Name="PillTikTok" Background="#3F1D2B" CornerRadius="10" Padding="8,3" Margin="0,0,8,0" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtTikTokStatus" Text="TikTok: Desconectado" FontSize="11" Foreground="#FDA4AF" FontWeight="SemiBold"/>
+                        <TextBlock ToolTip="Indica si la aplicación está conectada a TikTok LIVE." x:Name="TxtTikTokStatus" Text="TikTok: Desconectado" FontSize="11" Foreground="#FDA4AF" FontWeight="SemiBold"/>
                     </Border>
                     <Border x:Name="PillViewers" Background="#1E293B" CornerRadius="10" Padding="8,3" VerticalAlignment="Center" Visibility="Collapsed">
-                        <TextBlock x:Name="TxtViewers" Text="👁 0" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock ToolTip="Cantidad de espectadores que informa TikTok." x:Name="TxtViewers" Text="👁 0" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
                     </Border>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-                    <Button x:Name="BtnUpdateAlert" Content="⬆ Nueva Versión" Style="{StaticResource TikTokButton}"
+                    <Button ToolTip="Abre las novedades y las opciones para instalar la actualización." x:Name="BtnUpdateAlert" Content="⬆ Nueva Versión" Style="{StaticResource TikTokButton}"
                             Margin="0,0,6,0" Padding="8,5" FontSize="11" Visibility="Collapsed" Click="BtnUpdateAlert_Click"/>
-                    <Button x:Name="BtnPlay" Content="▶ Jugar" Style="{StaticResource PrimaryButton}"
+                    <Button ToolTip="Inicia el juego o continúa la partida seleccionada cuando estén listos los cuatro pasos." x:Name="BtnPlay" Content="▶ Jugar" Style="{StaticResource PrimaryButton}"
                             Margin="0,0,6,0" Padding="8,5" FontSize="11" Click="BtnStartBizHawk_Click"/>
-                    <Button x:Name="BtnStopGame" Content="⏹ Detener" Style="{StaticResource ModernButton}"
+                    <Button ToolTip="Guarda y detiene la partida actual." x:Name="BtnStopGame" Content="⏹ Detener" Style="{StaticResource ModernButton}"
                             Margin="0,0,6,0" Padding="8,5" FontSize="11" Visibility="Collapsed" Click="BtnStopBizHawk_Click"/>
-                    <Button x:Name="BtnSessionPause" Content="Pausar partida" Style="{StaticResource ModernButton}"
+                    <Button ToolTip="Pausa o reanuda la partida. Los efectos quedan en espera mientras está pausada." x:Name="BtnSessionPause" Content="Pausar partida" Style="{StaticResource ModernButton}"
                             Margin="0,0,6,0" Padding="8,5" FontSize="11" Visibility="Collapsed" Click="BtnPause_Click"/>
                     <Button x:Name="BtnMarkComplete" Content="✓ Meta cumplida" Style="{StaticResource ModernButton}"
                             Margin="0,0,6,0" Padding="8,5" FontSize="11" Visibility="Collapsed"
                             ToolTip="Guarda el juego actual y retíralo de la rotación de esta partida" Click="BtnMarkComplete_Click"/>
-                    <Button x:Name="BtnToggleConfig" Content="⚙️ Panel" Style="{StaticResource ModernButton}"
+                    <Button ToolTip="Muestra u oculta el panel de configuración." x:Name="BtnToggleConfig" Content="⚙️ Panel" Style="{StaticResource ModernButton}"
                             Margin="0,0,6,0" Padding="8,5" FontSize="11" Click="BtnToggleConfig_Click"/>
-                    <Button x:Name="BtnToggleChat" Content="💬 Chat" Style="{StaticResource ModernButton}"
+                    <Button ToolTip="Muestra u oculta el chat y las alertas de TikTok." x:Name="BtnToggleChat" Content="💬 Chat" Style="{StaticResource ModernButton}"
                             Margin="0,0,6,0" Padding="8,5" FontSize="11" Click="BtnToggleChat_Click"/>
-                    <Button x:Name="BtnQuickTests" Content="Pruebas rápidas" Style="{StaticResource ModernButton}"
+                    <Button ToolTip="Abre efectos de prueba para aplicarlos al juego activo." x:Name="BtnQuickTests" Content="Pruebas rápidas" Style="{StaticResource ModernButton}"
                             Padding="8,5" FontSize="11" Click="BtnQuickTests_Click"/>
-                    <CheckBox x:Name="ChkAutoTestEffects" Content="Prueba automática" Margin="8,0,0,0"
+                    <CheckBox ToolTip="Prueba efectos automáticamente con TikTok desconectado." x:Name="ChkAutoTestEffects" Content="Prueba automática" Margin="8,0,0,0"
                               VerticalAlignment="Center" Click="AutoTestEffects_Changed"/>
                 </StackPanel>
             </WrapPanel>
@@ -62,9 +62,9 @@
         <Border x:Name="BannerUpdate" Grid.Row="1" Background="#0C4A6E" BorderBrush="#38BDF8" BorderThickness="0,0,0,1"
                 Padding="12,7" Visibility="Collapsed">
             <DockPanel>
-                <Button x:Name="BtnBannerInstall" DockPanel.Dock="Right" Content="⬇ Actualizar ahora"
+                <Button ToolTip="Descarga e instala la versión nueva desde la aplicación." x:Name="BtnBannerInstall" DockPanel.Dock="Right" Content="⬇ Actualizar ahora"
                         Style="{StaticResource PrimaryButton}" Padding="10,4" FontSize="12" Click="BtnUpdateNow_Click"/>
-                <TextBlock x:Name="TxtBannerUpdate" Text="¡Hay una nueva versión disponible!" VerticalAlignment="Center"
+                <TextBlock ToolTip="Indica la versión más reciente que puedes instalar." x:Name="TxtBannerUpdate" Text="¡Hay una nueva versión disponible!" VerticalAlignment="Center"
                            Foreground="#E0F2FE" FontWeight="SemiBold"/>
             </DockPanel>
         </Border>
@@ -87,42 +87,42 @@
                 </Border>
             <TabControl x:Name="MainTabs" Grid.Row="1">
                 <!-- TAB 1: LIVE & CONTROL -->
-                <TabItem x:Name="TabLiveItem" Header="🔴 En Vivo y Control">
+                <TabItem ToolTip="Prepara y controla tu partida y la conexión a TikTok LIVE." x:Name="TabLiveItem" Header="🔴 En Vivo y Control">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
                         <StackPanel>
                             <Border Background="{DynamicResource BgCard}" CornerRadius="10" Padding="16" Margin="0,0,0,12">
                                 <StackPanel>
                                     <TextBlock Text="Prepara tu sesión" FontSize="23" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                                    <TextBlock x:Name="TxtSetupStatus" TextWrapping="Wrap" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,12"/>
+                                    <TextBlock ToolTip="Indica el siguiente paso necesario para jugar." x:Name="TxtSetupStatus" TextWrapping="Wrap" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,12"/>
                                     <WrapPanel x:Name="SessionControls" Margin="0,0,0,8">
-                                        <ComboBox x:Name="CmbSavedSession" Width="190" DisplayMemberPath="Name"
+                                        <ComboBox ToolTip="Elige la partida guardada que quieres continuar, renombrar o copiar." x:Name="CmbSavedSession" Width="190" DisplayMemberPath="Name"
                                                   SelectionChanged="SavedSession_Changed" Margin="0,0,8,6"/>
                                         <TextBox x:Name="TxtSessionName" Width="145" AutomationProperties.Name="Nombre opcional de la partida"
                                                  ToolTip="Nombre opcional para una partida nueva o para renombrar la seleccionada" Margin="0,0,8,6"/>
-                                        <Button x:Name="BtnNewSession" Content="Nueva partida" Style="{StaticResource ModernButton}" Click="CreateSession_Click" Margin="0,0,8,6"/>
-                                        <Button x:Name="BtnRenameSession" Content="Renombrar partida" Tag="rename" Style="{StaticResource ModernButton}" Click="CreateSession_Click" Margin="0,0,8,6"/>
-                                        <Button x:Name="BtnCopySession" Content="Guardar copia" Tag="copy" Style="{StaticResource ModernButton}" Click="CreateSession_Click" Margin="0,0,8,6"/>
+                                        <Button ToolTip="Empieza desde cero. El nombre de la partida es opcional." x:Name="BtnNewSession" Content="Nueva partida" Style="{StaticResource ModernButton}" Click="CreateSession_Click" Margin="0,0,8,6"/>
+                                        <Button ToolTip="Usa el nombre escrito en el campo para renombrar la partida seleccionada." x:Name="BtnRenameSession" Content="Renombrar partida" Tag="rename" Style="{StaticResource ModernButton}" Click="CreateSession_Click" Margin="0,0,8,6"/>
+                                        <Button ToolTip="Crea otra partida con el mismo progreso y el nombre que elijas." x:Name="BtnCopySession" Content="Guardar copia" Tag="copy" Style="{StaticResource ModernButton}" Click="CreateSession_Click" Margin="0,0,8,6"/>
                                     </WrapPanel>
                                     <WrapPanel>
-                                        <Button x:Name="BtnSetupImport" Content="Importar juegos" Style="{StaticResource ModernButton}" Click="BtnAddRoms_Click" Margin="0,0,8,8"/>
-                                        <Button x:Name="BtnProbeGames" Content="Probar arranque" Style="{StaticResource ModernButton}" Click="BtnProbeGames_Click" Margin="0,0,8,8"/>
-                                        <Button x:Name="BtnConfirmControls" Content="Configurar controles" Style="{StaticResource ModernButton}" Click="BtnConfirmControls_Click" Margin="0,0,8,8"/>
-                                        <Button x:Name="BtnSetupGifts" Content="Asignar regalos" Style="{StaticResource ModernButton}" Click="BtnGoToGifts_Click" Margin="0,0,8,8"/>
+                                        <Button ToolTip="Añade archivos de juego de tu PC a la biblioteca." x:Name="BtnSetupImport" Content="Importar juegos" Style="{StaticResource ModernButton}" Click="BtnAddRoms_Click" Margin="0,0,8,8"/>
+                                        <Button ToolTip="Abre brevemente cada juego incluido para comprobar que arranca." x:Name="BtnProbeGames" Content="Probar arranque" Style="{StaticResource ModernButton}" Click="BtnProbeGames_Click" Margin="0,0,8,8"/>
+                                        <Button ToolTip="Prueba y confirma el teclado o mando para cada consola." x:Name="BtnConfirmControls" Content="Configurar controles" Style="{StaticResource ModernButton}" Click="BtnConfirmControls_Click" Margin="0,0,8,8"/>
+                                        <Button ToolTip="Abre las reglas que conectan regalos de TikTok con efectos." x:Name="BtnSetupGifts" Content="Asignar regalos" Style="{StaticResource ModernButton}" Click="BtnGoToGifts_Click" Margin="0,0,8,8"/>
                                     </WrapPanel>
                                     <WrapPanel Margin="0,4,0,0">
-                                        <CheckBox x:Name="ChkEnableShuffler" Content="Cambios de juego" Margin="0,0,12,6" Click="FeatureChanged"/>
-                                        <CheckBox x:Name="ChkEnableUniversal" Content="Efectos universales" Margin="0,0,12,6" Click="FeatureChanged"/>
+                                        <CheckBox ToolTip="Permite cambiar entre los juegos incluidos en la biblioteca." x:Name="ChkEnableShuffler" Content="Cambios de juego" Margin="0,0,12,6" Click="FeatureChanged"/>
+                                        <CheckBox ToolTip="Permite que los efectos generales se apliquen al juego activo." x:Name="ChkEnableUniversal" Content="Efectos universales" Margin="0,0,12,6" Click="FeatureChanged"/>
                                     </WrapPanel>
                                 </StackPanel>
                             </Border>
                             <!-- Launch Controls -->
                             <Border Background="{DynamicResource BgCard}" CornerRadius="8" Padding="12" Margin="0,0,0,10">
                                 <WrapPanel Orientation="Horizontal">
-                                    <Button x:Name="BtnStartBizHawk" Content="▶ Iniciar Emulador + Shuffler"
+                                    <Button ToolTip="Inicia o continúa una partida después de completar la preparación." x:Name="BtnStartBizHawk" Content="▶ Iniciar Emulador + Shuffler"
                                             Style="{StaticResource PrimaryButton}" Margin="0,0,8,6" Click="BtnStartBizHawk_Click"/>
-                                    <Button x:Name="BtnStopBizHawk" Content="⏹ Detener Emulador"
+                                    <Button ToolTip="Detiene el emulador y guarda la partida activa." x:Name="BtnStopBizHawk" Content="⏹ Detener Emulador"
                                             Style="{StaticResource ModernButton}" Margin="0,0,8,6" IsEnabled="False" Click="BtnStopBizHawk_Click"/>
-                                    <CheckBox x:Name="ChkOsdAlerts" Content="Alertas OSD en juego" VerticalAlignment="Center" Margin="0,0,0,6" IsChecked="True" Checked="ChkOsdAlerts_Changed" Unchecked="ChkOsdAlerts_Changed"/>
+                                    <CheckBox ToolTip="Muestra avisos de efectos y regalos sobre el juego." x:Name="ChkOsdAlerts" Content="Alertas OSD en juego" VerticalAlignment="Center" Margin="0,0,0,6" IsChecked="True" Checked="ChkOsdAlerts_Changed" Unchecked="ChkOsdAlerts_Changed"/>
                                 </WrapPanel>
                             </Border>
 
@@ -139,10 +139,10 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="@" VerticalAlignment="Center" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="0,0,6,0"/>
                                         <TextBox x:Name="TxtTikTokUser" Grid.Column="1" Margin="0,0,8,0" ToolTip="Usuario de TikTok en vivo (sin @)"/>
-                                        <Button x:Name="BtnConnectTikTok" Grid.Column="2" Content="Conectar TikTok"
+                                        <Button ToolTip="Conecta o desconecta el chat y los regalos del directo indicado." x:Name="BtnConnectTikTok" Grid.Column="2" Content="Conectar TikTok"
                                                 Style="{StaticResource TikTokButton}" Click="BtnConnectTikTok_Click"/>
                                     </Grid>
-                                    <TextBlock x:Name="TxtLiveReadiness" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                    <TextBlock ToolTip="Muestra si la configuración y la conexión a TikTok están listas." x:Name="TxtLiveReadiness" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                                 </StackPanel>
                             </Border>
 
@@ -152,29 +152,29 @@
                                     <TextBlock Text="Estado del Emulador y Shuffler en Tiempo Real" FontWeight="Bold" Foreground="{DynamicResource AccentCyan}" Margin="0,0,0,8"/>
                                     <UniformGrid Columns="2" Margin="0,0,0,8">
                                         <StackPanel Margin="0,0,8,6">
-                                            <TextBlock x:Name="LblCurrentGameTitle" Text="Juego actual:" Foreground="{DynamicResource TextMuted}" FontSize="11"/>
-                                            <TextBlock x:Name="TxtLiveGame" Text="—" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock ToolTip="Juego que se está ejecutando en BizHawk." x:Name="LblCurrentGameTitle" Text="Juego actual:" Foreground="{DynamicResource TextMuted}" FontSize="11"/>
+                                            <TextBlock ToolTip="Nombre y consola del juego activo." x:Name="TxtLiveGame" Text="—" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                         <StackPanel Margin="0,0,0,6">
-                                            <TextBlock x:Name="LblNextSwapTitle" Text="Próximo cambio:" Foreground="{DynamicResource TextMuted}" FontSize="11"/>
-                                            <TextBlock x:Name="TxtLiveCountdown" Text="—" FontSize="15" FontWeight="Bold" Foreground="#FACC15"/>
+                                            <TextBlock ToolTip="Tiempo hasta el siguiente cambio automático." x:Name="LblNextSwapTitle" Text="Próximo cambio:" Foreground="{DynamicResource TextMuted}" FontSize="11"/>
+                                            <TextBlock ToolTip="Tiempo restante del juego actual." x:Name="TxtLiveCountdown" Text="—" FontSize="15" FontWeight="Bold" Foreground="#FACC15"/>
                                         </StackPanel>
                                         <StackPanel Margin="0,0,8,0">
-                                            <TextBlock x:Name="LblTotalSwapsTitle" Text="Cambios totales:" Foreground="{DynamicResource TextMuted}" FontSize="11"/>
-                                            <TextBlock x:Name="TxtLiveSwaps" Text="0" FontSize="14" FontWeight="SemiBold"/>
+                                            <TextBlock ToolTip="Cantidad de cambios desde que empezó la partida." x:Name="LblTotalSwapsTitle" Text="Cambios totales:" Foreground="{DynamicResource TextMuted}" FontSize="11"/>
+                                            <TextBlock ToolTip="Número de cambios de juego de esta partida." x:Name="TxtLiveSwaps" Text="0" FontSize="14" FontWeight="SemiBold"/>
                                         </StackPanel>
                                         <StackPanel>
-                                            <TextBlock x:Name="LblSpeedTitle" Text="Velocidad:" Foreground="{DynamicResource TextMuted}" FontSize="11"/>
-                                            <TextBlock x:Name="TxtLiveSpeed" Text="100%" FontSize="14" FontWeight="SemiBold"/>
+                                            <TextBlock ToolTip="Velocidad configurada para el juego activo." x:Name="LblSpeedTitle" Text="Velocidad:" Foreground="{DynamicResource TextMuted}" FontSize="11"/>
+                                            <TextBlock ToolTip="100% es la velocidad normal." x:Name="TxtLiveSpeed" Text="100%" FontSize="14" FontWeight="SemiBold"/>
                                         </StackPanel>
                                     </UniformGrid>
-                                    <TextBlock x:Name="TxtActiveEffects" Text="Efectos activos: ninguno" Foreground="#A5B4FC" FontSize="12" Margin="0,0,0,10"/>
-                                    <TextBlock x:Name="TxtLastPlayerButton" Text="Jugador 1 · pulsa un botón en el juego" TextWrapping="Wrap"
+                                    <TextBlock ToolTip="Efectos temporales que están activos sobre el juego." x:Name="TxtActiveEffects" Text="Efectos activos: ninguno" Foreground="#A5B4FC" FontSize="12" Margin="0,0,0,10"/>
+                                    <TextBlock ToolTip="Último botón que recibió BizHawk del jugador." x:Name="TxtLastPlayerButton" Text="Jugador 1 · pulsa un botón en el juego" TextWrapping="Wrap"
                                                Foreground="{DynamicResource TextMuted}" Margin="0,0,0,10"/>
                                     <WrapPanel>
-                                        <Button x:Name="BtnForceSwap" Content="🔀 Cambiar Juego Ahora" Style="{StaticResource ModernButton}" Margin="0,0,6,6" Click="BtnForceSwap_Click"/>
-                                        <Button x:Name="BtnPause" Content="⏸ Pausar / Reanudar" Style="{StaticResource ModernButton}" Margin="0,0,6,6" Click="BtnPause_Click"/>
-                                        <Button x:Name="BtnResetSpeed" Content="⚡ Velocidad 100%" Style="{StaticResource ModernButton}" Margin="0,0,6,6" Click="BtnResetSpeed_Click"/>
+                                        <Button ToolTip="Pasa al siguiente juego de la rotación y guarda el progreso actual." x:Name="BtnForceSwap" Content="🔀 Cambiar Juego Ahora" Style="{StaticResource ModernButton}" Margin="0,0,6,6" Click="BtnForceSwap_Click"/>
+                                        <Button ToolTip="Pausa o reanuda el juego y el procesamiento de regalos." x:Name="BtnPause" Content="⏸ Pausar / Reanudar" Style="{StaticResource ModernButton}" Margin="0,0,6,6" Click="BtnPause_Click"/>
+                                        <Button ToolTip="Vuelve a la velocidad normal del emulador." x:Name="BtnResetSpeed" Content="⚡ Velocidad 100%" Style="{StaticResource ModernButton}" Margin="0,0,6,6" Click="BtnResetSpeed_Click"/>
                                     </WrapPanel>
                                 </StackPanel>
                             </Border>
@@ -184,7 +184,7 @@
                 </TabItem>
 
                 <!-- TAB 2: SHUFFLER (authorblues) -->
-                <TabItem x:Name="TabShufflerItem" Header="🔀 Shuffler (authorblues)">
+                <TabItem ToolTip="Administra la biblioteca y cómo cambia el shuffler entre juegos." x:Name="TabShufflerItem" Header="🔀 Shuffler (authorblues)">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
                         <StackPanel>
                             <!-- ROMs Folder + Validator -->
@@ -193,15 +193,20 @@
                                     <StackPanel Margin="0,0,0,8">
                                         <TextBlock x:Name="LblRomsHeader" Text="Biblioteca de juegos" FontWeight="Bold" Foreground="{DynamicResource AccentCyan}" Margin="0,0,0,7"/>
                                         <WrapPanel>
-                                            <Button x:Name="BtnAddRoms" Content="➕ Agregar ROMs" Style="{StaticResource PrimaryButton}" Margin="0,0,6,0" Padding="8,4" FontSize="11" Click="BtnAddRoms_Click"/>
-                                            <Button x:Name="BtnOpenRoms" Content="📂 Abrir Carpeta" Style="{StaticResource ModernButton}" Margin="0,0,6,0" Padding="8,4" FontSize="11" Click="BtnOpenRoms_Click"/>
-                                            <Button x:Name="BtnRefreshRoms" Content="🔄 Re-escanear" Style="{StaticResource ModernButton}" Padding="8,4" FontSize="11" Click="BtnRefreshRoms_Click"/>
-                                            <Button Content="Incluir u omitir seleccionado" Style="{StaticResource ModernButton}" Padding="8,4" FontSize="11" Margin="6,0,0,0" Click="BtnExcludeGame_Click"/>
+                                            <Button ToolTip="Importa archivos de juego seleccionados desde tu PC." x:Name="BtnAddRoms" Content="➕ Agregar ROMs" Style="{StaticResource PrimaryButton}" Margin="0,0,6,0" Padding="8,4" FontSize="11" Click="BtnAddRoms_Click"/>
+                                            <Button ToolTip="Abre en el Explorador la carpeta donde se guardan los juegos importados." x:Name="BtnOpenRoms" Content="📂 Abrir Carpeta" Style="{StaticResource ModernButton}" Margin="0,0,6,0" Padding="8,4" FontSize="11" Click="BtnOpenRoms_Click"/>
+                                            <Button ToolTip="Vuelve a leer la biblioteca después de añadir, quitar o mover archivos." x:Name="BtnRefreshRoms" Content="🔄 Re-escanear" Style="{StaticResource ModernButton}" Padding="8,4" FontSize="11" Click="BtnRefreshRoms_Click"/>
+                                            <Button ToolTip="Incluye el juego seleccionado en la rotación o lo omite temporalmente." Content="Incluir u omitir seleccionado" Style="{StaticResource ModernButton}" Padding="8,4" FontSize="11" Margin="6,0,0,0" Click="BtnExcludeGame_Click"/>
                                         </WrapPanel>
                                     </StackPanel>
-                                    <TextBlock x:Name="TxtRomsPath" Text="" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,8" TextWrapping="Wrap"/>
-                                    <ListView x:Name="ListRoms" MaxHeight="200" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" Foreground="{DynamicResource TextPrimary}">
-                                        <ListView.ItemTemplate>
+                                    <TextBlock ToolTip="Carpeta donde la aplicación guarda los juegos importados." x:Name="TxtRomsPath" Text="" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                                    <ListView ToolTip="Selecciona un juego para consultar su estado o incluirlo u omitirlo de la rotación." x:Name="ListRoms" MaxHeight="200" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" Foreground="{DynamicResource TextPrimary}">
+                                        <ListView.ItemContainerStyle>
+                                        <Style TargetType="ListViewItem">
+                                            <Setter Property="ToolTip" Value="{Binding StatusMessage}"/>
+                                        </Style>
+                                    </ListView.ItemContainerStyle>
+                                    <ListView.ItemTemplate>
                                             <DataTemplate>
                                                 <Grid Margin="2,4">
                                                     <Grid.ColumnDefinitions>
@@ -235,12 +240,13 @@
                                 </StackPanel>
                             </Border>
 
-                            <Expander Header="Opciones avanzadas del shuffler" Margin="0,4,0,0">
                             <StackPanel Margin="0,8,0,0">
+                                <TextBlock Text="Opciones avanzadas del shuffler" FontWeight="SemiBold" FontSize="16"
+                                           Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,8"
+                                           ToolTip="Configura los intervalos, los avisos, los estados de guardado y la salida a OBS."/>
                             <!-- All authorblues Shuffler Options -->
                             <Border Background="{DynamicResource BgCard}" CornerRadius="8" Padding="12" Margin="0,0,0,10">
                                 <StackPanel>
-                                    <TextBlock Text="Opciones de authorblues/bizhawk-shuffler-2" FontWeight="Bold" Foreground="{DynamicResource AccentCyan}" Margin="0,0,0,10"/>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -256,23 +262,23 @@
 
                                         <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,8">
                                             <TextBlock Text="Tiempo mínimo cambio (seg)" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                            <TextBox x:Name="TxtMinSwap" Text="20"/>
+                                            <TextBox ToolTip="Número mínimo de segundos que se juega antes de un cambio automático." x:Name="TxtMinSwap" Text="20"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,8">
                                             <TextBlock Text="Tiempo máximo cambio (seg)" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                            <TextBox x:Name="TxtMaxSwap" Text="60"/>
+                                            <TextBox ToolTip="Número máximo de segundos que se juega antes de un cambio automático." x:Name="TxtMaxSwap" Text="60"/>
                                         </StackPanel>
 
                                         <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,8">
                                             <TextBlock Text="Orden de cambio" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                            <ComboBox x:Name="CmbSwapOrder">
+                                            <ComboBox ToolTip="Elige un orden aleatorio o sigue el orden de la biblioteca." x:Name="CmbSwapOrder">
                                                 <ComboBoxItem Content="Aleatorio (Random)" Tag="random" IsSelected="True"/>
                                                 <ComboBoxItem Content="En seguidilla (Fixed Order)" Tag="fixed"/>
                                             </ComboBox>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,8">
-                                            <CheckBox x:Name="ChkCountdown" Content="Avisar del cambio · 3, 2, 1" Margin="0,8,0,0"/>
-                                            <CheckBox x:Name="ChkSoundCountdown" Content="Avisar con un sonido" Margin="0,6,0,0"/>
+                                            <CheckBox ToolTip="Muestra una cuenta regresiva sobre el juego antes de cambiar." x:Name="ChkCountdown" Content="Avisar del cambio · 3, 2, 1" Margin="0,8,0,0"/>
+                                            <CheckBox ToolTip="Reproduce un sonido durante la cuenta regresiva del cambio." x:Name="ChkSoundCountdown" Content="Avisar con un sonido" Margin="0,6,0,0"/>
                                         </StackPanel>
 
                                         <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,8">
@@ -289,7 +295,7 @@
                                         </StackPanel>
                                         <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,8">
                                             <TextBlock Text="Archivos de salida para OBS" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                            <ComboBox x:Name="CmbObsOutput">
+                                            <ComboBox ToolTip="Elige qué archivos de texto exportar para mostrar información en OBS." x:Name="CmbObsOutput">
                                                 <ComboBoxItem Content="Ninguno (0)" Tag="0"/>
                                                 <ComboBoxItem Content="Juegos y Swaps (1)" Tag="1"/>
                                                 <ComboBoxItem Content="Juegos, Swaps y Timers (2)" Tag="2" IsSelected="True"/>
@@ -297,11 +303,11 @@
                                         </StackPanel>
 
                                         <StackPanel Grid.Row="3" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <CheckBox x:Name="ChkAutoShuffle" Content="Auto-shuffle activo" IsChecked="True" Margin="0,0,12,0"/>
+                                            <CheckBox ToolTip="Activa los cambios al cumplirse el intervalo programado." x:Name="ChkAutoShuffle" Content="Auto-shuffle activo" IsChecked="True" Margin="0,0,12,0"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="3" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Button x:Name="BtnResetStates" Content="🗑 Borrar Savestates" Style="{StaticResource ModernButton}" Margin="0,0,8,0" Click="BtnResetStates_Click"/>
-                                            <Button x:Name="BtnApplyLive" Content="💾 Guardar y Aplicar en Vivo" Style="{StaticResource PrimaryButton}" Click="BtnApplyLive_Click"/>
+                                            <Button ToolTip="Borra los estados del shuffler para la partida seleccionada, previa confirmación." x:Name="BtnResetStates" Content="🗑 Borrar Savestates" Style="{StaticResource ModernButton}" Margin="0,0,8,0" Click="BtnResetStates_Click"/>
+                                            <Button ToolTip="Guarda los intervalos y aplica los cambios al shuffler que esté en ejecución." x:Name="BtnApplyLive" Content="💾 Guardar y Aplicar en Vivo" Style="{StaticResource PrimaryButton}" Click="BtnApplyLive_Click"/>
                                         </StackPanel>
                                     </Grid>
                                 </StackPanel>
@@ -315,27 +321,23 @@
                                 </StackPanel>
                             </Border>
                             </StackPanel>
-                            </Expander>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
 
                 <!-- TAB 3: GIFTS & EFFECTS -->
-                <TabItem x:Name="TabGiftsItem" Header="🎁 Regalos y Efectos">
+                <TabItem ToolTip="Asigna regalos o comandos de chat a acciones del juego activo." x:Name="TabGiftsItem" Header="🎁 Regalos y Efectos">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
                         <StackPanel>
-                            <!-- Supported Game Packs Catalog -->
+                            <!-- Gift presets and catalog -->
                             <Border Background="{DynamicResource BgCard}" CornerRadius="8" Padding="12" Margin="0,0,0,10">
                                 <StackPanel>
                                     <WrapPanel Margin="0,0,0,6">
-                                        <Button x:Name="BtnLoadPresets" Content="Cargar reglas recomendadas"
+                                        <Button ToolTip="Reemplaza las reglas actuales con una selección inicial de regalos y acciones." x:Name="BtnLoadPresets" Content="Cargar reglas recomendadas"
                                                 Style="{StaticResource ModernButton}" Padding="8,4" FontSize="11" Click="BtnLoadPresets_Click"/>
-                                        <Button Content="Importar catálogo de regalos" Style="{StaticResource ModernButton}" Padding="8,4" FontSize="11"
+                                        <Button ToolTip="Importa un archivo JSON con nombres e identificadores de regalos de TikTok." Content="Importar catálogo de regalos" Style="{StaticResource ModernButton}" Padding="8,4" FontSize="11"
                                                 Margin="6,0,0,0" Click="BtnImportGifts_Click"/>
                                     </WrapPanel>
-                                    <Expander Header="Ver catálogo de efectos por juego">
-                                        <WrapPanel x:Name="PanelGameCatalog" Margin="0,8,0,0"/>
-                                    </Expander>
                                 </StackPanel>
                             </Border>
 
@@ -359,7 +361,7 @@
 
                                         <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,8">
                                             <TextBlock Text="Tipo de disparador" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                            <ComboBox x:Name="CmbRuleMatchType" SelectionChanged="CmbRuleMatchType_Changed">
+                                            <ComboBox ToolTip="Elige qué evento activa la regla: un regalo, un importe o un comando del chat." x:Name="CmbRuleMatchType" SelectionChanged="CmbRuleMatchType_Changed">
                                                 <ComboBoxItem Content="Regalo Exacto (Nombre)" Tag="ExactGift" IsSelected="True"/>
                                                 <ComboBoxItem Content="Rango de Monedas (Cualquier regalo)" Tag="CoinTier"/>
                                                 <ComboBoxItem Content="Cualquier Regalo" Tag="AnyGift"/>
@@ -372,23 +374,19 @@
                                             <ComboBox x:Name="CmbRuleGiftPicker" IsEditable="True" ToolTip="Selecciona un regalo o escribe su nombre exacto o ID, por ejemplo #5655."/>
                                         </StackPanel>
 
-                                        <StackPanel Grid.Row="0" Grid.Column="4" Margin="0,0,0,8">
-                                            <TextBlock Text="Juego / Categoría" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                            <ComboBox x:Name="CmbRuleGamePicker" SelectionChanged="CmbRuleGamePicker_Changed"/>
-                                        </StackPanel>
 
-                                        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3">
+                                        <StackPanel Grid.Row="0" Grid.Column="4" Margin="0,0,0,8">
                                             <TextBlock Text="Efecto a ejecutar" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                            <ComboBox x:Name="CmbRuleEffectPicker"/>
+                                            <ComboBox ToolTip="Elige qué acción se aplica al juego que esté en pantalla cuando llegue el evento." x:Name="CmbRuleEffectPicker"/>
                                         </StackPanel>
 
                                         <StackPanel Grid.Row="1" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right">
                                             <StackPanel Width="65" Margin="0,0,8,0">
                                                 <TextBlock Text="Cooldown(s)" FontSize="10" Foreground="{DynamicResource TextMuted}"/>
-                                                <TextBox x:Name="TxtRuleCooldown" Text="3"/>
+                                                <TextBox ToolTip="Segundos que debe esperar esta regla antes de poder activarse otra vez." x:Name="TxtRuleCooldown" Text="3"/>
                                             </StackPanel>
-                                            <CheckBox x:Name="ChkRuleMultiply" Content="xCombo" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                            <Button x:Name="BtnAddRule" Content="➕ Agregar" Style="{StaticResource PrimaryButton}" Click="BtnAddRule_Click"/>
+                                            <CheckBox ToolTip="Permite aplicar la regla por cada regalo que se sume a un combo." x:Name="ChkRuleMultiply" Content="xCombo" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <Button ToolTip="Guarda la regla en la lista de regalos y efectos." x:Name="BtnAddRule" Content="➕ Agregar" Style="{StaticResource PrimaryButton}" Click="BtnAddRule_Click"/>
                                         </StackPanel>
                                     </Grid>
                                 </StackPanel>
@@ -398,7 +396,7 @@
                             <Border Background="{DynamicResource BgCard}" CornerRadius="8" Padding="12">
                                 <StackPanel>
                                     <TextBlock Text="Reglas Configuradas (activas al instante)" FontWeight="Bold" Foreground="{DynamicResource AccentGreen}" Margin="0,0,0,8"/>
-                                    <Button x:Name="BtnConfirmGiftSetup" Content="Confirmar asignación de regalos"
+                                    <Button ToolTip="Confirma las reglas activas y completa el último paso de la preparación." x:Name="BtnConfirmGiftSetup" Content="Confirmar asignación de regalos"
                                             Style="{StaticResource PrimaryButton}" Click="BtnConfirmGiftSetup_Click"
                                             HorizontalAlignment="Left" Margin="0,0,0,10"/>
                                     <ItemsControl x:Name="ListGiftRules">
@@ -412,10 +410,10 @@
                                                             <ColumnDefinition Width="*"/>
                                                             <ColumnDefinition Width="Auto"/>
                                                         </Grid.ColumnDefinitions>
-                                                        <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Center" Margin="0,0,8,0" Click="RuleToggle_Click"/>
+                                                        <CheckBox ToolTip="Activa o desactiva esta regla sin borrarla." IsChecked="{Binding Enabled}" VerticalAlignment="Center" Margin="0,0,8,0" Click="RuleToggle_Click"/>
                                                         <TextBlock Grid.Column="1" Text="{Binding TriggerSummary}" FontWeight="SemiBold" Foreground="{DynamicResource AccentRose}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                         <TextBlock Grid.Column="2" Text="{Binding EffectSummary}" Foreground="#E2E8F0" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis"/>
-                                                        <Button Grid.Column="3" Content="🗑" Tag="{Binding Id}" Style="{StaticResource ModernButton}" Padding="7,3" Click="BtnDeleteRule_Click"/>
+                                                        <Button ToolTip="Elimina la regla de la lista." Grid.Column="3" Content="🗑" Tag="{Binding Id}" Style="{StaticResource ModernButton}" Padding="7,3" Click="BtnDeleteRule_Click"/>
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>
@@ -428,14 +426,14 @@
                 </TabItem>
 
                 <!-- TAB 4: OFFLINE SIMULATOR -->
-                <TabItem x:Name="TabSimulatorItem" Header="🧪 Simulador">
+                <TabItem ToolTip="Ensaya las reglas y efectos antes de transmitir." x:Name="TabSimulatorItem" Header="🧪 Simulador">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
                         <StackPanel>
                             <Border Background="{DynamicResource BgCard}" CornerRadius="8" Padding="12" Margin="0,0,0,10">
                                 <StackPanel>
                                     <TextBlock x:Name="LblSimHeader" Text="Simulador Offline — Prueba regalos de TikTok y chat antes de iniciar directo"
                                                FontWeight="Bold" Foreground="{DynamicResource AccentCyan}" Margin="0,0,0,10"/>
-                                    <TextBlock x:Name="TxtSimResult" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                    <TextBlock ToolTip="Resultado de la última prueba o efecto enviado." x:Name="TxtSimResult" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,10"/>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -448,7 +446,7 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
                                             <TextBlock Text="Viewer simulado" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                            <TextBox x:Name="TxtSimViewer" Text="Carlos_CL"/>
+                                            <TextBox ToolTip="Nombre ficticio que se mostrará en el chat de la simulación." x:Name="TxtSimViewer" Text="Carlos_CL"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
                                             <TextBlock Text="Regalo de TikTok" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
@@ -456,14 +454,14 @@
                                         </StackPanel>
                                         <StackPanel Grid.Column="4">
                                             <TextBlock Text="Cantidad" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                            <TextBox x:Name="TxtSimCount" Text="1"/>
+                                            <TextBox ToolTip="Cantidad de regalos que se enviarán en una sola simulación." x:Name="TxtSimCount" Text="1"/>
                                         </StackPanel>
-                                        <Button x:Name="BtnSendSimGift" Grid.Column="6" Content="🎁 Simular Regalo"
+                                        <Button ToolTip="Simula un regalo para comprobar las reglas y el efecto durante la partida." x:Name="BtnSendSimGift" Grid.Column="6" Content="🎁 Simular Regalo"
                                                 Style="{StaticResource TikTokButton}" VerticalAlignment="Bottom" Click="BtnSendSimGift_Click"/>
                                     </Grid>
                                     <WrapPanel Margin="0,8,0,0">
                                         <TextBlock Text="Monedas por regalo (opcional)" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <TextBox x:Name="TxtSimCoins" Width="75"/>
+                                        <TextBox ToolTip="Valor opcional en monedas de cada regalo simulado." x:Name="TxtSimCoins" Width="75"/>
                                     </WrapPanel>
 
                                     <Grid Margin="0,10,0,0">
@@ -472,8 +470,8 @@
                                             <ColumnDefinition Width="8"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBox x:Name="TxtSimChat" Text="!swap" Grid.Column="0"/>
-                                        <Button x:Name="BtnSendSimChat" Grid.Column="2" Content="💬 Simular Chat"
+                                        <TextBox ToolTip="Comando de chat de prueba, por ejemplo !swap." x:Name="TxtSimChat" Text="!swap" Grid.Column="0"/>
+                                        <Button ToolTip="Simula un mensaje de chat y comprueba si activa una regla." x:Name="BtnSendSimChat" Grid.Column="2" Content="💬 Simular Chat"
                                                 Style="{StaticResource ModernButton}" Click="BtnSendSimChat_Click"/>
                                     </Grid>
                                 </StackPanel>
@@ -482,7 +480,6 @@
                             <Border Background="{DynamicResource BgCard}" CornerRadius="8" Padding="12">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,8">
-                                        <ComboBox x:Name="CmbSimGameFilter" DockPanel.Dock="Right" Width="240" SelectionChanged="CmbSimGameFilter_Changed"/>
                                         <TextBlock Text="Probar Efectos Directamente en BizHawk" FontWeight="Bold" Foreground="{DynamicResource AccentGreen}" VerticalAlignment="Center"/>
                                     </DockPanel>
                                     <WrapPanel x:Name="PanelSimEffectCards"/>
@@ -493,17 +490,17 @@
                 </TabItem>
 
                 <!-- TAB 5: SETTINGS & AUTO-UPDATER -->
-                <TabItem x:Name="TabSettingsItem" Header="⚙️ Ajustes y Versiones">
+                <TabItem ToolTip="Abre los ajustes de apariencia, mandos y actualizaciones." x:Name="TabSettingsItem" Header="⚙️ Ajustes y Versiones">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
                         <StackPanel>
                             <UniformGrid Columns="1">
-                                <Button Tag="Apariencia y mandos" Click="OpenSettingsSection_Click" Style="{StaticResource ModernButton}" Margin="0,0,0,10" Padding="16,12" HorizontalContentAlignment="Left">
+                                <Button ToolTip="Abre los ajustes del tema, idioma y mando en pantalla." Tag="Apariencia y mandos" Click="OpenSettingsSection_Click" Style="{StaticResource ModernButton}" Margin="0,0,0,10" Padding="16,12" HorizontalContentAlignment="Left">
                                     <StackPanel>
                                         <TextBlock Text="Apariencia y mandos" FontSize="16" FontWeight="SemiBold"/>
                                         <TextBlock Text="Tema, idioma y esquina del mando en pantalla" Foreground="{DynamicResource TextMuted}"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Tag="Actualizaciones y versiones" Click="OpenSettingsSection_Click" Style="{StaticResource ModernButton}" Margin="0,0,0,10" Padding="16,12" HorizontalContentAlignment="Left">
+                                <Button ToolTip="Abre la búsqueda de actualizaciones y el historial de versiones." Tag="Actualizaciones y versiones" Click="OpenSettingsSection_Click" Style="{StaticResource ModernButton}" Margin="0,0,0,10" Padding="16,12" HorizontalContentAlignment="Left">
                                     <StackPanel>
                                         <TextBlock Text="Actualizaciones y versiones" FontSize="16" FontWeight="SemiBold"/>
                                         <TextBlock Text="Buscar actualizaciones, consultar novedades e instalar una versión" Foreground="{DynamicResource TextMuted}"/>
@@ -515,16 +512,16 @@
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                         <TextBlock x:Name="LblLanguage" Text="Idioma / Language:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                        <ComboBox x:Name="CmbLanguage" Width="160" SelectionChanged="CmbLanguage_Changed">
+                                        <ComboBox ToolTip="Cambia el idioma de la interfaz." x:Name="CmbLanguage" Width="160" SelectionChanged="CmbLanguage_Changed">
                                             <ComboBoxItem Content="Español (Por defecto)" Tag="es" IsSelected="True"/>
                                             <ComboBoxItem Content="English" Tag="en"/>
                                         </ComboBox>
                                     </StackPanel>
                                     <WrapPanel Margin="0,0,0,10">
                                         <TextBlock Text="Tema" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                        <ComboBox x:Name="CmbTheme" Width="160" SelectionChanged="CmbTheme_Changed"/>
+                                        <ComboBox ToolTip="Cambia los colores de la interfaz." x:Name="CmbTheme" Width="160" SelectionChanged="CmbTheme_Changed"/>
                                     </WrapPanel>
-                                        <ComboBox x:Name="CmbInputCorner" Width="200" Margin="0,0,0,10" HorizontalAlignment="Left" SelectionChanged="GameDisplayOptions_Changed">
+                                        <ComboBox ToolTip="Elige la esquina del mando sobre el juego o escóndelo." x:Name="CmbInputCorner" Width="200" Margin="0,0,0,10" HorizontalAlignment="Left" SelectionChanged="GameDisplayOptions_Changed">
                                             <ComboBoxItem Content="Mando en pantalla · oculto" Tag=""/>
                                             <ComboBoxItem Content="Mando · abajo izquierda" Tag="bottom-left"/>
                                             <ComboBoxItem Content="Mando · abajo derecha" Tag="bottom-right"/>
@@ -543,23 +540,23 @@
                                                FontWeight="Bold" Foreground="{DynamicResource AccentCyan}" Margin="0,0,0,8"/>
 
                                     <WrapPanel Margin="0,0,0,8">
-                                        <Button x:Name="BtnCheckUpdates" Content="🔄 Buscar Actualizaciones" Style="{StaticResource PrimaryButton}" Margin="0,0,8,6" Click="BtnCheckUpdates_Click"/>
+                                        <Button ToolTip="Consulta si hay instaladores nuevos en GitHub." x:Name="BtnCheckUpdates" Content="🔄 Buscar Actualizaciones" Style="{StaticResource PrimaryButton}" Margin="0,0,8,6" Click="BtnCheckUpdates_Click"/>
                                     </WrapPanel>
 
-                                    <ProgressBar x:Name="ProgUpdate" Height="8" Minimum="0" Maximum="100" Visibility="Collapsed" Margin="0,0,0,8"/>
-                                    <TextBlock x:Name="TxtUpdateStatus" Text="Listo para verificar versiones en GitHub." FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                                    <ProgressBar ToolTip="Progreso de descarga del instalador." x:Name="ProgUpdate" Height="8" Minimum="0" Maximum="100" Visibility="Collapsed" Margin="0,0,0,8"/>
+                                    <TextBlock ToolTip="Estado de la búsqueda o instalación de la actualización." x:Name="TxtUpdateStatus" Text="Listo para verificar versiones en GitHub." FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,8" TextWrapping="Wrap"/>
 
                                     <TextBlock Text="Historial de Versiones (permite Actualizar o hacer Downgrade automático):" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                    <ListBox x:Name="ListReleases" Height="110" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}"
+                                    <ListBox ToolTip="Elige una versión para leer sus novedades o instalarla." x:Name="ListReleases" Height="110" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}"
                                              BorderBrush="{DynamicResource BorderBrushSubtle}" SelectionChanged="ListReleases_SelectionChanged" Margin="0,0,0,8"/>
 
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <Button x:Name="BtnInstallSelectedRelease" Content="⏪ Instalar versión seleccionada"
+                                        <Button ToolTip="Descarga e instala la versión seleccionada." x:Name="BtnInstallSelectedRelease" Content="⏪ Instalar versión seleccionada"
                                                 Style="{StaticResource TikTokButton}" IsEnabled="False" Click="BtnInstallSelectedRelease_Click"/>
                                     </StackPanel>
 
                                     <TextBlock Text="Novedades de la versión:" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                    <TextBox x:Name="TxtChangelog" Height="80" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AcceptsReturn="True"/>
+                                    <TextBox ToolTip="Muestra las novedades de la versión seleccionada." x:Name="TxtChangelog" Height="80" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AcceptsReturn="True"/>
                                 </StackPanel>
                             </Border>
 
@@ -597,13 +594,13 @@
                             CornerRadius="8" Padding="10" Margin="0,0,0,8">
                         <StackPanel>
                             <TextBlock Text="ÚLTIMA ALERTA" FontSize="10" FontWeight="Bold" Foreground="#FDA4AF"/>
-                            <TextBlock x:Name="TxtLatestAlertTitle" Text="Esperando regalos o simulaciones..." FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" TextWrapping="Wrap"/>
-                            <TextBlock x:Name="TxtLatestAlertEffect" Text="—" FontSize="11" Foreground="#FDE047" TextWrapping="Wrap"/>
+                            <TextBlock ToolTip="Regalo o simulación más reciente." x:Name="TxtLatestAlertTitle" Text="Esperando regalos o simulaciones..." FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" TextWrapping="Wrap"/>
+                            <TextBlock ToolTip="Resultado de la acción más reciente." x:Name="TxtLatestAlertEffect" Text="—" FontSize="11" Foreground="#FDE047" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
 
                     <!-- Scrollable Feed -->
-                    <ListBox x:Name="ListChatFeed" Grid.Row="2" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}"
+                    <ListBox ToolTip="Muestra el chat, los regalos y el resultado de los efectos." x:Name="ListChatFeed" Grid.Row="2" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}"
                              Foreground="{DynamicResource TextPrimary}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                         <ListBox.ItemTemplate>
                             <DataTemplate>

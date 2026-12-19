@@ -25,7 +25,6 @@ public partial class MainWindow : Window
     private GamesCatalog _gamesCatalog = new();
     private TikTokGiftsCatalog _giftsCatalog = new();
     private List<RomScanItem> _scannedRoms = new();
-    private HashSet<string> _installedPacks = new(StringComparer.OrdinalIgnoreCase);
     private List<GitHubReleaseInfo> _releases = new();
     private GitHubReleaseInfo? _latestAvailableRelease;
 
@@ -77,7 +76,7 @@ public partial class MainWindow : Window
         LoadLogoImage();
         TxtVersionBadge.Text = $"v{CurrentVersion}";
         ApplyConfigToUi();
-        PopulateCatalogsAndPlugins();
+        PopulatePluginsAndGifts();
         ScanRoms();
         ApplyLocalization();
 
@@ -257,12 +256,12 @@ public partial class MainWindow : Window
         BtnCheckUpdates.Content = I18n.T("BtnCheckUpdates", l);
         LblChatHeader.Text = I18n.T("LblChatHeader", l);
 
-        PopulateGameAndGiftPickers();
+        PopulateGiftPickers();
         PopulateSimEffectCards();
         RefreshRulesList();
     }
 
-    private void PopulateCatalogsAndPlugins()
+    private void PopulatePluginsAndGifts()
     {
         // Plugins from authorblues/bizhawk-shuffler-2
         PanelShufflerPlugins.Children.Clear();
@@ -273,6 +272,7 @@ public partial class MainWindow : Window
             {
                 Content = pluginName,
                 Margin = new Thickness(0, 0, 14, 6),
+                ToolTip = pluginName == "shufflerpilotcontrol" ? "Conecta la aplicación con el emulador." : "Activa este complemento del shuffler para la próxima partida.",
                 IsChecked = _cfg.Shuffler.EnabledPlugins.Contains(pluginName, StringComparer.OrdinalIgnoreCase),
                 IsEnabled = !pluginName.Equals("shufflerpilotcontrol", StringComparison.OrdinalIgnoreCase)
             };
@@ -282,51 +282,11 @@ public partial class MainWindow : Window
             PanelShufflerPlugins.Children.Add(chk);
         }
 
-        // Game catalog badges
-        PanelGameCatalog.Children.Clear();
-        foreach (var g in _gamesCatalog.Games)
-        {
-            var badgeColor = (Color)ColorConverter.ConvertFromString(g.BadgeColor);
-            var b = new Border
-            {
-                Background = new SolidColorBrush(Color.FromArgb(40, badgeColor.R, badgeColor.G, badgeColor.B)),
-                BorderBrush = new SolidColorBrush(badgeColor),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(6),
-                Padding = new Thickness(8, 5, 8, 5),
-                Margin = new Thickness(0, 0, 6, 6),
-                ToolTip = $"{g.Title} ({g.System} {g.Region})\nROM: {g.ExpectedFileHint}\nCRC32: {string.Join(", ", g.ValidCrc32)}"
-            };
-            var sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = $"[{g.System}] {g.Title}", FontWeight = FontWeights.SemiBold, FontSize = 11 });
-            sp.Children.Add(new TextBlock { Text = $"{g.Region} • {g.Effects.Count} efectos", FontSize = 10, Foreground = Brushes.LightGray });
-            b.Child = sp;
-            PanelGameCatalog.Children.Add(b);
-        }
-
-        PopulateGameAndGiftPickers();
+        PopulateGiftPickers();
     }
 
-    private void PopulateGameAndGiftPickers()
+    private void PopulateGiftPickers()
     {
-        var lang = _cfg.Language;
-        CmbRuleGamePicker.Items.Clear();
-        CmbSimGameFilter.Items.Clear();
-
-        var univLabel = lang == "en" ? "⚡ Universal / Current game" : "⚡ Universales / Juego actual";
-        CmbRuleGamePicker.Items.Add(new ComboBoxItem { Content = univLabel, Tag = "universal" });
-        CmbSimGameFilter.Items.Add(new ComboBoxItem { Content = univLabel, Tag = "universal" });
-
-        foreach (var g in _gamesCatalog.Games.Where(pack => _installedPacks.Contains(pack.Id)))
-        {
-            var label = $"[{g.System}] {g.Title}";
-            CmbRuleGamePicker.Items.Add(new ComboBoxItem { Content = label, Tag = g.Id });
-            CmbSimGameFilter.Items.Add(new ComboBoxItem { Content = label, Tag = g.Id });
-        }
-
-        CmbRuleGamePicker.SelectedIndex = 0;
-        CmbSimGameFilter.SelectedIndex = 0;
-
         RefreshGiftPickerOptions();
         RefreshRuleEffectOptions();
 
@@ -372,10 +332,8 @@ public partial class MainWindow : Window
 
     private void RefreshRuleEffectOptions()
     {
-        var gameId = (CmbRuleGamePicker.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "universal";
-        var effects = GetEffectsForGame(gameId);
         CmbRuleEffectPicker.Items.Clear();
-        foreach (var eff in effects)
+        foreach (var eff in _gamesCatalog.UniversalEffects)
         {
             CmbRuleEffectPicker.Items.Add(new ComboBoxItem
             {
@@ -386,25 +344,13 @@ public partial class MainWindow : Window
         if (CmbRuleEffectPicker.Items.Count > 0) CmbRuleEffectPicker.SelectedIndex = 0;
     }
 
-    private List<EffectDefinition> GetEffectsForGame(string gameId)
-    {
-        if (gameId == "universal") return _gamesCatalog.UniversalEffects;
-        return _gamesCatalog.Games.FirstOrDefault(g => g.Id == gameId)?.Effects ?? _gamesCatalog.UniversalEffects;
-    }
-
-    private EffectDefinition? FindEffect(string gameId, string effectId)
-    {
-        var list = GetEffectsForGame(gameId);
-        return list.FirstOrDefault(e => e.Id == effectId)
-            ?? _gamesCatalog.UniversalEffects.FirstOrDefault(e => e.Id == effectId)
-            ?? _gamesCatalog.Games.SelectMany(g => g.Effects).FirstOrDefault(e => e.Id == effectId);
-    }
+    private EffectDefinition? FindEffect(string effectId) =>
+        _gamesCatalog.UniversalEffects.FirstOrDefault(effect => effect.Id == effectId);
 
     private void PopulateSimEffectCards()
     {
         PanelSimEffectCards.Children.Clear();
-        var gameId = (CmbSimGameFilter.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "universal";
-        foreach (var eff in GetEffectsForGame(gameId))
+        foreach (var eff in _gamesCatalog.UniversalEffects)
         {
             var btn = new Button
             {
@@ -424,17 +370,6 @@ public partial class MainWindow : Window
         TxtRomsPath.Text = _store.GamesDir;
         _scannedRoms = RomValidator.ScanDirectory(_store.GamesDir, _gamesCatalog, _cfg.Language, Path.Combine(_store.BizHawkDir, "gamedb"));
         ApplyGameVerification();
-        var installedPacks = IncludedGames().Where(game => game.Status == RomMatchStatus.ExactMatch)
-            .Select(game => game.MatchedGameId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        if (!_installedPacks.SetEquals(installedPacks))
-        {
-            _installedPacks = installedPacks;
-            if (!_isInitializing)
-            {
-                PopulateGameAndGiftPickers();
-                PopulateSimEffectCards();
-            }
-        }
         ListRoms.ItemsSource = null;
         ListRoms.ItemsSource = _scannedRoms;
         UpdateSetupStatus();
@@ -445,11 +380,8 @@ public partial class MainWindow : Window
         _ruleViewModels.Clear();
         foreach (var r in _cfg.GiftRules)
         {
-            var eff = FindEffect(r.GameId, r.EffectId);
+            var eff = FindEffect(r.EffectId);
             var effName = eff != null ? $"{eff.Icon} {eff.GetName(_cfg.Language)}" : r.EffectId;
-            var gameLabel = r.GameId == "universal"
-                ? "Universal"
-                : (_gamesCatalog.Games.FirstOrDefault(g => g.Id == r.GameId)?.Title ?? r.GameId);
 
             string trigger = r.MatchType switch
             {
@@ -466,7 +398,7 @@ public partial class MainWindow : Window
                 Enabled = r.Enabled,
                 Rule = r,
                 TriggerSummary = trigger,
-                EffectSummary = $"[{gameLabel}] → {effName} ({r.CooldownSeconds}s CD)"
+                EffectSummary = $"{effName} ({r.CooldownSeconds}s CD)"
             });
         }
     }
@@ -652,7 +584,7 @@ public partial class MainWindow : Window
             if (!simulated && _ruleCooldowns.TryGetValue(rule.Id, out var until) && DateTime.UtcNow < until)
                 continue;
 
-            var eff = FindEffect(rule.GameId, rule.EffectId);
+            var eff = FindEffect(rule.EffectId);
             if (eff == null) continue;
 
             int times = rule.MultiplyByRepeat ? Math.Clamp(count, 1, 6) : 1;
@@ -698,7 +630,7 @@ public partial class MainWindow : Window
             if (!cmdText.Equals(rule.ChatCommand, StringComparison.OrdinalIgnoreCase)) continue;
             if (!simulated && _ruleCooldowns.TryGetValue(rule.Id, out var until) && DateTime.UtcNow < until) continue;
 
-            var eff = FindEffect(rule.GameId, rule.EffectId);
+            var eff = FindEffect(rule.EffectId);
             if (eff == null) continue;
 
             if (!ExecuteEffect(eff, user)) continue;
@@ -1013,22 +945,14 @@ public partial class MainWindow : Window
         RefreshGiftPickerOptions();
     }
 
-    private void CmbRuleGamePicker_Changed(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isInitializing) return;
-        RefreshRuleEffectOptions();
-    }
-
     private void BtnAddRule_Click(object sender, RoutedEventArgs e)
     {
         var modeStr = (CmbRuleMatchType.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "ExactGift";
-        var gameId = (CmbRuleGamePicker.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "universal";
         var effectId = (CmbRuleEffectPicker.SelectedItem as ComboBoxItem)?.Tag?.ToString();
         if (string.IsNullOrEmpty(effectId)) return;
 
         var rule = new GiftRule
         {
-            GameId = gameId,
             EffectId = effectId,
             CooldownSeconds = int.TryParse(TxtRuleCooldown.Text, out int cd) ? Math.Max(0, cd) : 3,
             MultiplyByRepeat = ChkRuleMultiply.IsChecked == true
@@ -1122,12 +1046,6 @@ public partial class MainWindow : Window
         AddChatEntry($"💬 {viewer}: {msg}", Color.FromRgb(226, 232, 240));
         TxtSimResult.Text = _cfg.Language == "en" ? "No rule for this command." : "No hay una regla para este comando.";
         DispatchChatCommand(viewer, msg, simulated: true);
-    }
-
-    private void CmbSimGameFilter_Changed(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isInitializing) return;
-        PopulateSimEffectCards();
     }
 
     private void BtnClearChat_Click(object sender, RoutedEventArgs e) => _chatFeed.Clear();
@@ -1325,7 +1243,7 @@ public partial class MainWindow : Window
         panel.Children.Add(title);
         var close = new Button
         {
-            Content = "Entendido", IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right,
+            Content = "Entendido", ToolTip = "Cierra las novedades y vuelve a la aplicación.", IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right,
             Margin = new Thickness(0, 12, 0, 0), Style = (Style)FindResource("PrimaryButton")
         };
         DockPanel.SetDock(close, Dock.Bottom);

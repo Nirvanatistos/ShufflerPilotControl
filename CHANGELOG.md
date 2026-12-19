@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 2.2.1
+
+- Ayudas al pasar el puntero sobre los controles, incluidos los pasos de preparación bloqueados y los efectos de prueba.
+- Opciones avanzadas del shuffler siempre visibles y con texto legible en la pestaña Juegos.
+- Se retira el catálogo de efectos por juego y los filtros correspondientes. Las reglas y las simulaciones usan las acciones generales del juego activo.
+
 ## 2.2.0
 
 - Preparación guiada en cuatro pasos. Rojo indica el siguiente paso y verde indica que está listo. Jugar queda bloqueado hasta completar la preparación.

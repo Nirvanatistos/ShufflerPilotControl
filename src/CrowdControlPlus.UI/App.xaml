@@ -16,6 +16,18 @@
         <SolidColorBrush x:Key="AccentGreen" Color="#22C55E"/>
         <SolidColorBrush x:Key="AccentAmber" Color="#F59E0B"/>
 
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="{DynamicResource BgInput}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate><TextBlock Text="{Binding}" MaxWidth="350" TextWrapping="Wrap"/></DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style TargetType="Window">
             <Setter Property="Background" Value="{DynamicResource BgDark}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
@@ -23,6 +35,7 @@
         </Style>
 
         <Style TargetType="Button" x:Key="ModernButton">
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
             <Setter Property="Background" Value="{DynamicResource BgCard}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
             <Setter Property="BorderBrush" Value="#334155"/>
@@ -78,6 +91,7 @@
         </Style>
 
         <Style TargetType="TextBox">
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
             <Setter Property="Background" Value="{DynamicResource BgInput}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
@@ -87,11 +101,13 @@
         </Style>
 
         <Style TargetType="ComboBox">
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
             <Setter Property="Foreground" Value="#0F172A"/>
             <Setter Property="Padding" Value="6,5"/>
         </Style>
 
         <Style TargetType="CheckBox">
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
         </Style>
 
