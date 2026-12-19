@@ -149,8 +149,7 @@ public partial class MainWindow
     {
         foreach (var game in _scannedRoms)
         {
-            if (_cfg.ExcludedGames.Contains(game.FileName))
-                game.StatusMessage = $"Omitido · {game.StatusMessage}";
+            game.IsOmitted = _cfg.ExcludedGames.Contains(game.FileName);
             if (!game.CanBoot || !_cfg.VerifiedGames.TryGetValue(game.FileName, out var value) ||
                 !value.StartsWith(game.FileStamp + "|", StringComparison.Ordinal)) continue;
             string system = value[(game.FileStamp.Length + 1)..];
@@ -167,14 +166,65 @@ public partial class MainWindow
     private void BtnGoToGifts_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = TabGiftsItem;
 
     private List<RomScanItem> IncludedGames() =>
-        _scannedRoms.Where(game => game.CanBoot && !_cfg.ExcludedGames.Contains(game.FileName)).ToList();
+        _scannedRoms.Where(game => game.CanBoot && !game.IsOmitted).ToList();
 
     private void BtnExcludeGame_Click(object sender, RoutedEventArgs e)
     {
-        if (_bizhawk.IsRunning || _importing || ListRoms.SelectedItem is not RomScanItem game) return;
-        if (!_cfg.ExcludedGames.Remove(game.FileName)) _cfg.ExcludedGames.Add(game.FileName);
-        _store.SaveConfig(_cfg);
-        ScanRoms();
+        if (ListRoms.SelectedItem is RomScanItem game) ToggleGameRotation(game);
+    }
+
+    private bool CanChangeRotation(RomScanItem? game) => game is { CanBoot: true } && !_bizhawk.IsRunning && !_importing;
+
+    private void GameSelection_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isInitializing) UpdateRotationButton();
+    }
+
+    private void UpdateRotationButton()
+    {
+        var game = ListRoms.SelectedItem as RomScanItem;
+        BtnExcludeGame.Content = game == null ? "Incluir u omitir seleccionado" :
+            game.IsOmitted ? "Incluir seleccionado" : "Omitir seleccionado";
+        BtnExcludeGame.IsEnabled = CanChangeRotation(game);
+        BtnExcludeGame.ToolTip = _bizhawk.IsRunning ? "Detén la partida para editar la rotación." :
+            game == null ? "Selecciona un juego en la lista." :
+            game.IsOmitted ? "Vuelve a incluir este juego en la rotación." : "Quita este juego de la rotación.";
+    }
+
+    private void GameRotationMenu_Opened(object sender, RoutedEventArgs e)
+    {
+        if (sender is not ContextMenu { PlacementTarget: ListViewItem row } menu ||
+            row.DataContext is not RomScanItem game || menu.Items[0] is not MenuItem item) return;
+
+        row.IsSelected = true;
+        item.Header = game.IsOmitted ? "Incluir en la rotación" : "Omitir de la rotación";
+        item.IsEnabled = CanChangeRotation(game);
+        item.ToolTip = _bizhawk.IsRunning ? "Detén la partida para editar la rotación." : item.Header;
+    }
+
+    private void GameRotationMenu_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Parent: ContextMenu { PlacementTarget: ListViewItem { DataContext: RomScanItem game } } })
+            ToggleGameRotation(game);
+    }
+
+    private void ToggleGameRotation(RomScanItem game)
+    {
+        if (!CanChangeRotation(game)) return;
+        bool omitted = !game.IsOmitted;
+        if (omitted) _cfg.ExcludedGames.Add(game.FileName);
+        else _cfg.ExcludedGames.Remove(game.FileName);
+        try { _store.SaveConfig(_cfg); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            if (omitted) _cfg.ExcludedGames.Remove(game.FileName);
+            else _cfg.ExcludedGames.Add(game.FileName);
+            MessageBox.Show(this, ex.Message, "Biblioteca de juegos");
+            return;
+        }
+        game.IsOmitted = omitted;
+        UpdateRotationButton();
+        UpdateSetupStatus();
     }
 
     private async void BtnConfirmControls_Click(object sender, RoutedEventArgs e)

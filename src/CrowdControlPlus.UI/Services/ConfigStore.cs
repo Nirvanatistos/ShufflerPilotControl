@@ -54,6 +54,7 @@ public class ConfigStore
         {
             var json = File.ReadAllText(ConfigFile, Encoding.UTF8);
             var cfg = JsonSerializer.Deserialize<AppConfig>(json, JsonOpts) ?? CreateDefaultConfig();
+            cfg.ExcludedGames = new HashSet<string>(cfg.ExcludedGames, StringComparer.OrdinalIgnoreCase);
             cfg.GiftRules.RemoveAll(rule => rule.GameId != "universal");
             cfg.Shuffler.EnabledPlugins.RemoveAll(plugin => plugin == "crowdcontrolplus");
             if (cfg.Shuffler.EnabledPlugins.Count == 0)

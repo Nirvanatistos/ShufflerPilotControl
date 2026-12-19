@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 2.2.2
+
+- Los juegos excluidos de la rotación muestran la etiqueta roja «Omitido».
+- El botón de la biblioteca cambia entre «Incluir seleccionado» y «Omitir seleccionado». También puedes hacerlo con clic derecho sobre un juego.
+- La selección se conserva al editar la rotación y la exclusión se mantiene al volver a abrir la aplicación.
+
 ## 2.2.1
 
 - Ayudas al pasar el puntero sobre los controles, incluidos los pasos de preparación bloqueados y los efectos de prueba.

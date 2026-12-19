@@ -139,8 +139,11 @@ public class CoinTierInfo
     public string LabelEn { get; set; } = "";
 }
 
-public class RomScanItem
+public class RomScanItem : System.ComponentModel.INotifyPropertyChanged
 {
+    private bool _isOmitted;
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
     public string FileName { get; set; } = "";
     public string FullPath { get; set; } = "";
     public string Crc32 { get; set; } = "";
@@ -152,6 +155,16 @@ public class RomScanItem
     public string StatusMessage { get; set; } = "";
     public string FileStamp { get; set; } = "";
     public string ActualSystem { get; set; } = "";
+    public bool IsOmitted
+    {
+        get => _isOmitted;
+        set
+        {
+            if (_isOmitted == value) return;
+            _isOmitted = value;
+            PropertyChanged?.Invoke(this, new(nameof(IsOmitted)));
+        }
+    }
     public bool CanBoot => Status != RomMatchStatus.Invalid;
 }
 

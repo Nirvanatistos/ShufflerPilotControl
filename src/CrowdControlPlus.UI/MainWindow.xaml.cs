@@ -367,11 +367,15 @@ public partial class MainWindow : Window
 
     private void ScanRoms()
     {
+        var selected = (ListRoms.SelectedItem as RomScanItem)?.FileName;
         TxtRomsPath.Text = _store.GamesDir;
         _scannedRoms = RomValidator.ScanDirectory(_store.GamesDir, _gamesCatalog, _cfg.Language, Path.Combine(_store.BizHawkDir, "gamedb"));
         ApplyGameVerification();
         ListRoms.ItemsSource = null;
         ListRoms.ItemsSource = _scannedRoms;
+        ListRoms.SelectedItem = _scannedRoms.FirstOrDefault(game =>
+            game.FileName.Equals(selected, StringComparison.OrdinalIgnoreCase));
+        UpdateRotationButton();
         UpdateSetupStatus();
     }
 
@@ -408,6 +412,7 @@ public partial class MainWindow : Window
         if (_finishingSession) return;
         var l = _cfg.Language;
         bool emuOn = _bizhawk.IsRunning;
+        UpdateRotationButton();
         UpdateSetupButtons();
         BtnStopBizHawk.IsEnabled = emuOn;
         BtnPlay.Visibility = emuOn ? Visibility.Collapsed : Visibility.Visible;
