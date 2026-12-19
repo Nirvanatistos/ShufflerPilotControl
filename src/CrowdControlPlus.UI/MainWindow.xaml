@@ -205,13 +205,7 @@
                                             <Style TargetType="ListViewItem">
                                                 <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                                                 <Setter Property="ToolTip" Value="{Binding StatusMessage}"/>
-                                                <Setter Property="ContextMenu">
-                                                    <Setter.Value>
-                                                        <ContextMenu Opened="GameRotationMenu_Opened">
-                                                            <MenuItem Header="Omitir de la rotación" ToolTipService.ShowOnDisabled="True" Click="GameRotationMenu_Click"/>
-                                                        </ContextMenu>
-                                                    </Setter.Value>
-                                                </Setter>
+                                                <EventSetter Event="Loaded" Handler="GameRow_Loaded"/>
                                             </Style>
                                         </ListView.ItemContainerStyle>
                                         <ListView.ItemTemplate>

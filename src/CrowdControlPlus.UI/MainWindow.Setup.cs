@@ -191,21 +191,26 @@ public partial class MainWindow
             game.IsOmitted ? "Vuelve a incluir este juego en la rotación." : "Quita este juego de la rotación.";
     }
 
-    private void GameRotationMenu_Opened(object sender, RoutedEventArgs e)
+    private void GameRow_Loaded(object sender, RoutedEventArgs e)
     {
-        if (sender is not ContextMenu { PlacementTarget: ListViewItem row } menu ||
-            row.DataContext is not RomScanItem game || menu.Items[0] is not MenuItem item) return;
-
-        row.IsSelected = true;
-        item.Header = game.IsOmitted ? "Incluir en la rotación" : "Omitir de la rotación";
-        item.IsEnabled = CanChangeRotation(game);
-        item.ToolTip = _bizhawk.IsRunning ? "Detén la partida para editar la rotación." : item.Header;
-    }
-
-    private void GameRotationMenu_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is MenuItem { Parent: ContextMenu { PlacementTarget: ListViewItem { DataContext: RomScanItem game } } })
-            ToggleGameRotation(game);
+        if (sender is not ListViewItem { ContextMenu: null } row) return;
+        var item = new MenuItem { Header = "Omitir de la rotación" };
+        ToolTipService.SetShowOnDisabled(item, true);
+        var menu = new ContextMenu();
+        menu.Items.Add(item);
+        menu.Opened += (_, _) =>
+        {
+            if (row.DataContext is not RomScanItem game) return;
+            row.IsSelected = true;
+            item.Header = game.IsOmitted ? "Incluir en la rotación" : "Omitir de la rotación";
+            item.IsEnabled = CanChangeRotation(game);
+            item.ToolTip = _bizhawk.IsRunning ? "Detén la partida para editar la rotación." : item.Header;
+        };
+        item.Click += (_, _) =>
+        {
+            if (row.DataContext is RomScanItem game) ToggleGameRotation(game);
+        };
+        row.ContextMenu = menu;
     }
 
     private void ToggleGameRotation(RomScanItem game)
