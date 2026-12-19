@@ -26,7 +26,7 @@ Consulta [Versiones anteriores](releases-archive/) y el [registro de cambios](CH
 - [BizHawk](https://github.com/TASEmulators/BizHawk), emulador.
 - [authorblues/bizhawk-shuffler-2](https://github.com/authorblues/bizhawk-shuffler-2), motor de cambios y estados.
 - [PirateTok/live-js](https://github.com/PirateTok/live-js), puente para eventos de TikTok LIVE.
-- Logo de inicio aportado por NirvanaRuns. [Avisos de terceros](docs/licencias/).
+- [Avisos de terceros](docs/licencias/).
 
 Acerca el puntero a un botón o campo para ver su explicación. Las opciones avanzadas están a la vista en **Juegos** y los efectos disponibles se aplican al juego activo.
 
