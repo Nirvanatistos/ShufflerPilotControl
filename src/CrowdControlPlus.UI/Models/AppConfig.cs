@@ -163,8 +163,10 @@ public class RomScanItem : System.ComponentModel.INotifyPropertyChanged
             if (_isOmitted == value) return;
             _isOmitted = value;
             PropertyChanged?.Invoke(this, new(nameof(IsOmitted)));
+            PropertyChanged?.Invoke(this, new(nameof(RotationMenuLabel)));
         }
     }
+    public string RotationMenuLabel => IsOmitted ? "Incluir en la rotación" : "Omitir de la rotación";
     public bool CanBoot => Status != RomMatchStatus.Invalid;
 }
 

@@ -194,21 +194,24 @@ public partial class MainWindow
     private void GameRow_Loaded(object sender, RoutedEventArgs e)
     {
         if (sender is not ListViewItem { ContextMenu: null } row) return;
-        var item = new MenuItem { Header = "Omitir de la rotación" };
+        var item = new MenuItem();
+        item.SetBinding(HeaderedItemsControl.HeaderProperty,
+            new System.Windows.Data.Binding("DataContext.RotationMenuLabel") { Source = row });
         ToolTipService.SetShowOnDisabled(item, true);
         var menu = new ContextMenu();
         menu.Items.Add(item);
-        menu.Opened += (_, _) =>
+        row.AddHandler(ContextMenuService.ContextMenuOpeningEvent, new ContextMenuEventHandler((_, _) =>
         {
             if (row.DataContext is not RomScanItem game) return;
-            row.IsSelected = true;
-            item.Header = game.IsOmitted ? "Incluir en la rotación" : "Omitir de la rotación";
+            ListRoms.SelectedItem = game;
             item.IsEnabled = CanChangeRotation(game);
             item.ToolTip = _bizhawk.IsRunning ? "Detén la partida para editar la rotación." : item.Header;
-        };
+        }), handledEventsToo: true);
         item.Click += (_, _) =>
         {
-            if (row.DataContext is RomScanItem game) ToggleGameRotation(game);
+            if (row.DataContext is not RomScanItem game) return;
+            ListRoms.SelectedItem = game;
+            ToggleGameRotation(game);
         };
         row.ContextMenu = menu;
     }
