@@ -113,26 +113,28 @@ public partial class MainWindow : Window
         }
     }
 
-    private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+    private async void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        if (_updateInProgress)
+        if (_updateInProgress || _finishingSession)
         {
             e.Cancel = true;
             return;
         }
-        if (_workingSession != null && !_configuringControls && HasActiveGame())
-        {
-            var answer = MessageBox.Show(this, "Hay una partida en curso. ¿Quieres guardarla antes de salir?",
-                "Cerrar ShufflerPilotControl", MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Yes);
-            if (answer == MessageBoxResult.Cancel || !FinishSession(answer == MessageBoxResult.Yes))
-            {
-                e.Cancel = true;
-                return;
-            }
-        }
-        else if (_workingSession != null && !FinishSession(save: false))
+        if (!_closeApproved && _workingSession != null)
         {
             e.Cancel = true;
+            var answer = MessageBoxResult.No;
+            if (!_configuringControls && HasActiveGame())
+            {
+                answer = MessageBox.Show(this, "Hay una partida en curso. ¿Quieres guardarla antes de salir?",
+                    "Cerrar ShufflerPilotControl", MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Yes);
+            }
+            if (answer == MessageBoxResult.Cancel) return;
+            // Let the first Closing event finish before closing again.
+            await Dispatcher.Yield();
+            if (!await FinishSessionAsync(answer == MessageBoxResult.Yes)) return;
+            _closeApproved = true;
+            Close();
             return;
         }
         _statusTimer.Stop();
@@ -469,8 +471,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private void StatusTimer_Tick(object? sender, EventArgs e)
+    private async void StatusTimer_Tick(object? sender, EventArgs e)
     {
+        if (_finishingSession) return;
         var l = _cfg.Language;
         bool emuOn = _bizhawk.IsRunning;
         UpdateSetupButtons();
@@ -481,7 +484,7 @@ public partial class MainWindow : Window
         BtnSessionPause.Visibility = emuOn && _probeGames == null && !_configuringControls ? Visibility.Visible : Visibility.Collapsed;
         if (_embeddedSession && !emuOn)
         {
-            if (_workingSession != null && !FinishSession(save: _sessionStarted && !_configuringControls))
+            if (_workingSession != null && !await FinishSessionAsync(save: _sessionStarted && !_configuringControls))
                 return;
             ResetGameLayout();
         }
@@ -759,7 +762,7 @@ public partial class MainWindow : Window
 
     private void BtnStartBizHawk_Click(object sender, RoutedEventArgs e) => StartGame();
 
-    private void StartGame(string? firstGame = null, bool showPanel = false, bool controlsOnly = false,
+    private async void StartGame(string? firstGame = null, bool showPanel = false, bool controlsOnly = false,
         bool fresh = false, string? sessionName = null)
     {
         if (_bizhawk.IsRunning || _importing || _workingSession != null) return;
@@ -798,14 +801,14 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            FinishSession(save: false);
+            await FinishSessionAsync(save: false);
             MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
-    private void BtnStopBizHawk_Click(object sender, RoutedEventArgs e)
+    private async void BtnStopBizHawk_Click(object sender, RoutedEventArgs e)
     {
-        if (!FinishSession(save: HasActiveGame() && !_configuringControls && _probeGames == null)) return;
+        if (!await FinishSessionAsync(save: HasActiveGame() && !_configuringControls && _probeGames == null)) return;
         ResetGameLayout();
         StatusTimer_Tick(null, EventArgs.Empty);
     }

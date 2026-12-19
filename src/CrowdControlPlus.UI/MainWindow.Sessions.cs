@@ -16,6 +16,8 @@ public partial class MainWindow
     private string? _workingSession;
     private string? _sessionToReplace;
     private string? _newSessionName;
+    private bool _finishingSession;
+    private bool _closeApproved;
     private int _lastCountdownSound;
 
     private void LoadSessionOptions()
@@ -96,14 +98,16 @@ public partial class MainWindow
         return name;
     }
 
-    private bool FinishSession(bool save)
+    private async Task<bool> FinishSessionAsync(bool save)
     {
+        if (_finishingSession) return false;
+        _finishingSession = true;
         try
         {
-            if (save && _workingSession != null && _bizhawk.IsRunning && !_bizhawk.SaveActiveGame())
+            if (save && _workingSession != null && _bizhawk.IsRunning && !await _bizhawk.SaveActiveGameAsync())
                 throw new IOException("No se pudo guardar el estado. Puedes volver a intentar o continuar la partida.");
 
-            _bizhawk.Stop(save: false);
+            _bizhawk.Stop();
             if (_workingSession != null)
             {
                 if (save)
@@ -132,6 +136,7 @@ public partial class MainWindow
             MessageBox.Show(this, ex.Message, "Partidas guardadas");
             return false;
         }
+        finally { _finishingSession = false; }
     }
 
     private void UpdateContinueButton()

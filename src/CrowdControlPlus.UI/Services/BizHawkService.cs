@@ -252,14 +252,14 @@ public class BizHawkService : IDisposable
         source.CopyTo(destination);
     }
 
-    internal bool SaveActiveGame()
+    internal async Task<bool> SaveActiveGameAsync()
     {
         if (!IsRunning) return false;
         var reply = Path.Combine(IpcDir, "save-reply.txt");
         File.Delete(reply);
         File.WriteAllText(Path.Combine(IpcDir, "save-request.flag"), "");
         var wait = Stopwatch.StartNew();
-        while (IsRunning && wait.ElapsedMilliseconds < 3500)
+        while (IsRunning && wait.ElapsedMilliseconds < 8000)
         {
             if (File.Exists(reply))
             {
@@ -270,19 +270,17 @@ public class BizHawkService : IDisposable
                 }
                 catch (IOException) { }
             }
-            Thread.Sleep(25);
+            await Task.Delay(25);
         }
         return false;
     }
 
-    public void Stop(bool save = true)
+    public void Stop()
     {
         try
         {
             if (_emuProc is { HasExited: false })
             {
-                if (save && ReadStatus() is { Running: true, SystemId: not "NULL" })
-                    SaveActiveGame();
                 if (_emuWindow != IntPtr.Zero)
                     PostMessage(_emuWindow, 0x0010, IntPtr.Zero, IntPtr.Zero); // WM_CLOSE
                 else

@@ -169,7 +169,7 @@ public partial class MainWindow
         ScanRoms();
     }
 
-    private void BtnConfirmControls_Click(object sender, RoutedEventArgs e)
+    private async void BtnConfirmControls_Click(object sender, RoutedEventArgs e)
     {
         if (SetupStep(IncludedGames()) < 2 || _probeGames != null) return;
         if (_bizhawk.IsRunning)
@@ -179,7 +179,7 @@ public partial class MainWindow
                 "Controles", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
             _cfg.ConfirmedControllers.Add(game.SystemId);
             SaveUiToConfig();
-            FinishSession(save: false);
+            if (!await FinishSessionAsync(save: false)) return;
             ResetGameLayout();
             UpdateSetupStatus();
             return;
