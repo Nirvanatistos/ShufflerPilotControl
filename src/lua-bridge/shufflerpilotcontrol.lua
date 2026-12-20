@@ -168,6 +168,8 @@ local paused_until
 local goal_key_down = false
 local osd_alerts = {}
 local timed_effects = {}
+local audio_before_mute
+local loading_game = false
 local checkpoint_slot_file = 'ccp-ipc/checkpoint.state'
 
 local function countdown_second()
@@ -196,6 +198,7 @@ local function add_osd(text, color, frames)
 end
 
 local function write_status()
+	if loading_game then return end
 	local sys_id = is_rom_loaded() and emu.getsystemid() or 'NULL'
 	local rom_name = is_rom_loaded() and gameinfo.getromname() or ''
 	local rom_hash = is_rom_loaded() and gameinfo.getromhash() or ''
@@ -262,13 +265,13 @@ function plugin.poll_save_request()
 end
 
 function plugin.sync_session_pause()
+	if loading_game then return end
 	local marker = io.open(ipc_dir .. '/session-paused.flag', 'r')
 	local requested = marker ~= nil
 	if marker then marker:close() end
 	if requested == stream_paused then return end
 	stream_paused = requested
-	paused_until = nil
-	if requested then client.pause() else client.unpause() end
+	if requested or paused_until then client.pause() else client.unpause() end
 	write_status()
 end
 
@@ -317,9 +320,37 @@ local function set_speed(percent)
 	current_speed = percent
 end
 
+local function reapply_effects()
+	if current_speed ~= 100 then set_speed(current_speed) end
+	if audio_before_mute ~= nil then client.SetSoundOn(false) end
+	if paused_until and not stream_paused then client.pause() end
+end
+
+function plugin.during_game_change(action, ...)
+	if loading_game then return action(...) end
+	local started = os.time()
+	loading_game = true
+	if paused_until and not stream_paused then client.unpause() end
+	local result = table.pack(pcall(action, ...))
+	loading_game = false
+	local elapsed = math.max(0, os.time() - started)
+	if speed_until then speed_until = speed_until + elapsed end
+	if paused_until then paused_until = paused_until + elapsed end
+	if is_rom_loaded() then reapply_effects() end
+	write_status()
+	if not result[1] then error(result[2], 0) end
+	return table.unpack(result, 2, result.n)
+end
+
+local portable_actions = {
+	set_speed = true, freeze_player = true, joypad_effect = true,
+	audio_mute = true, pause_for = true, pause_toggle = true,
+	force_swap = true, osd_alert = true, restart_current_game = true
+}
+
 local function handle_command(cmd)
 	if type(cmd) ~= 'table' or not cmd.action then return end
-	if cmd.rom_hash and (not is_rom_loaded() or gameinfo.getromhash() ~= cmd.rom_hash) then
+	if cmd.rom_hash and not portable_actions[cmd.action] and (not is_rom_loaded() or gameinfo.getromhash() ~= cmd.rom_hash) then
 		error('rom_changed', 0)
 	end
 	local act = cmd.action
@@ -336,17 +367,10 @@ local function handle_command(cmd)
 		-- Keep a recoverable state in the shuffler's usual backup rotation.
 		save_current_game()
 		local hash = gameinfo.getromhash()
-		if paused_until then
-			paused_until = nil
-			client.unpause()
-		end
-		client.reboot_core()
+		plugin.during_game_change(client.reboot_core)
 		if not is_rom_loaded() or gameinfo.getromhash() ~= hash then
 			error('No se pudo reiniciar el juego actual.', 0)
 		end
-		timed_effects = {}
-		speed_until = nil
-		set_speed(100)
 		frames_since_restart = 0
 		command_detail = 'Reinicio del juego actual'
 	elseif act == 'freeze_player' then
@@ -399,6 +423,7 @@ local function handle_command(cmd)
 		})
 	elseif act == 'audio_mute' then
 		local dur = math.max(1, math.min(30, tonumber(cmd.durationSeconds) or 10))
+		if audio_before_mute == nil then audio_before_mute = client.GetSoundOn() end
 		client.SetSoundOn(false)
 		table.insert(timed_effects, {
 			kind = 'restore_audio',
@@ -472,6 +497,7 @@ local function adjust_swap_clock()
 end
 
 function plugin.poll_paused()
+	if loading_game then return end
 	plugin.poll_save_request()
 	plugin.sync_session_pause()
 	if stream_paused then return end
@@ -499,7 +525,7 @@ end
 local function update_timed_effects()
 	for i = #timed_effects, 1, -1 do
 		local eff = timed_effects[i]
-		eff.frames_left = eff.frames_left - 1
+		eff.frames_left = eff.frames_left - 100 / current_speed
 
 		if eff.kind == 'joypad' and is_rom_loaded() then
 			local out = {}
@@ -541,11 +567,16 @@ local function update_timed_effects()
 		if expired then
 			if eff.kind == 'unpause' then
 				client.unpause()
-			elseif eff.kind == 'restore_audio' then
-				client.SetSoundOn(true)
 			end
 			table.remove(timed_effects, i)
 		end
+	end
+	if audio_before_mute ~= nil then
+		for _, eff in ipairs(timed_effects) do
+			if eff.kind == 'restore_audio' then return end
+		end
+		client.SetSoundOn(audio_before_mute)
+		audio_before_mute = nil
 	end
 end
 
@@ -709,22 +740,13 @@ end
 function plugin.on_game_load(data, settings)
 	last_player_button = ''
 	goal_key_down = goal_pressed()
-	if paused_until then
-		paused_until = nil
-		client.unpause()
-	end
 	ensure_dirs()
-	-- Reset temporary speed/joypad effects on game swap so they don't bleed strangely
-	speed_until = nil
-	if current_speed ~= 100 then
-		current_speed = 100
-		client.speedmode(100)
-	end
-	timed_effects = {}
+	if not loading_game then reapply_effects() end
 	write_status()
 end
 
 function plugin.on_frame(data, settings)
+	if loading_game then return end
 	frame_counter = frame_counter + 1
 	local ok, buttons = pcall(joypad.getimmediate, player_port(emu.getsystemid()))
 	if ok and type(buttons) == 'table' then
@@ -757,8 +779,6 @@ function plugin.on_game_save(data, settings)
 end
 
 function plugin.on_complete(data, settings)
-	speed_until = nil
-	if current_speed ~= 100 then set_speed(100) end
 	write_status()
 end
 

@@ -12,10 +12,32 @@ public partial class MainWindow
     private IEnumerable<TikTokGiftInfo> GiftOptions() =>
         _giftsCatalog.Gifts.Concat(_cfg.LearnedGifts.Values).DistinctBy(gift => (gift.Id, gift.NameEs, gift.NameEn));
 
-    private IEnumerable<string> GiftNames() => GiftOptions()
-        .Select(gift => _cfg.Language == "en" ? gift.NameEn : gift.NameEs)
-        .Where(name => !string.IsNullOrWhiteSpace(name))
-        .Distinct(StringComparer.OrdinalIgnoreCase);
+    private string GiftName(TikTokGiftInfo gift) => _cfg.Language == "en" ? gift.NameEn : gift.NameEs;
+
+    private string GiftLabel(TikTokGiftInfo gift)
+    {
+        string price = gift.Coins <= 0
+            ? (_cfg.Language == "en" ? "price unavailable" : "precio no confirmado")
+            : gift.Coins == 1
+                ? (_cfg.Language == "en" ? "1 coin" : "1 moneda")
+                : $"{gift.Coins} {(_cfg.Language == "en" ? "coins" : "monedas")}";
+        return $"{GiftName(gift)} ({price})";
+    }
+
+    private IEnumerable<TikTokGiftInfo> PickerGifts() => GiftOptions()
+        .Where(gift => !string.IsNullOrWhiteSpace(GiftName(gift)))
+        .GroupBy(GiftLabel, StringComparer.OrdinalIgnoreCase)
+        .Select(group => group.OrderByDescending(gift => gift.Id > 0)
+            .ThenByDescending(gift => gift.Coins > 0).First());
+
+    private IEnumerable<string> GiftNames() => PickerGifts().Select(GiftLabel);
+
+    private TikTokGiftInfo? ReadGiftPicker(string text)
+    {
+        string input = text.Trim();
+        return PickerGifts().FirstOrDefault(option =>
+            string.Equals(GiftLabel(option), input, StringComparison.OrdinalIgnoreCase));
+    }
 
     private static int ReadGiftId(string input)
     {
@@ -23,15 +45,25 @@ public partial class MainWindow
         return match.Success && int.TryParse(match.Groups[1].Value, out int id) ? id : 0;
     }
 
-    private TikTokGiftInfo? ResolveGift(string name, int id = 0)
+    private TikTokGiftInfo? ResolveGift(string name, int id = 0, int coins = 0)
     {
         if (id == 0) id = ReadGiftId(name);
         if (id > 0)
             return _cfg.LearnedGifts.GetValueOrDefault(id) ?? _giftsCatalog.Gifts.FirstOrDefault(gift => gift.Id == id);
-        var matches = GiftOptions().Where(gift => SameGiftName(gift.NameEs, name) || SameGiftName(gift.NameEn, name))
-            .DistinctBy(gift => gift.Id).Take(2).ToArray();
-        if (matches.Length != 1) return null;
+        var matches = GiftOptions()
+            .Where(gift => (coins <= 0 || gift.Coins == coins) &&
+                (SameGiftName(gift.NameEs, name) || SameGiftName(gift.NameEn, name)))
+            .DistinctBy(gift => (gift.Id, Price: gift.Id == 0 ? gift.Coins : 0))
+            .OrderByDescending(gift => gift.Id > 0).Take(2).ToArray();
+        if (matches.Length == 0 || (matches.Length > 1 && matches[1].Id > 0)) return null;
         return _cfg.LearnedGifts.GetValueOrDefault(matches[0].Id) ?? matches[0];
+    }
+
+    private static bool MatchesCapturedGiftName(string catalogName, string liveName)
+    {
+        if (SameGiftName(catalogName, liveName)) return true;
+        return catalogName.EndsWith('…') &&
+            liveName.Trim().StartsWith(catalogName[..^1].TrimEnd(), StringComparison.OrdinalIgnoreCase);
     }
 
     private bool LearnGift(int id, string name, int coins)

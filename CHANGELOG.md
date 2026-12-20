@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 2.2.4
+
+- Los efectos universales temporales conservan el tiempo restante al cambiar de juego, incluida la velocidad, el silencio y los efectos de mando.
+- El selector de regalos muestra el coste por unidad en monedas. El catálogo incorpora los regalos de las capturas de TikTok LIVE en Chile y distingue las rosas de 1 y 10 monedas.
+
 ## 2.2.3
 
 - La ventana principal arranca maximizada dentro del área de trabajo de Windows.

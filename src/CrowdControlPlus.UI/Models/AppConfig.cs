@@ -57,6 +57,7 @@ public class GiftRule
     public RuleMatchType MatchType { get; set; } = RuleMatchType.ExactGift;
     public string GiftName { get; set; } = "Rosa";
     public int GiftId { get; set; }
+    public int? ExactGiftCoins { get; set; }
     public int MinCoins { get; set; } = 1;
     public int MaxCoins { get; set; } = 1;
     public string ChatCommand { get; set; } = "!swap";

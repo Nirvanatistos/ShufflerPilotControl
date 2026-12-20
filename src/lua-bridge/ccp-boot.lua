@@ -109,10 +109,14 @@ do
 					last_saved_game, last_saved_frame = config.current_game, config.frame_count
 					return true
 				end
+				local load = load_game
+				load_game = function(...)
+					return bridge.during_game_change(load, ...)
+				end
 				local swap = swap_game
 				swap_game = function(...)
 					if bridge.session_paused() then return false end
-					return swap(...)
+					return bridge.during_game_change(swap, ...)
 				end
 				bridge.apply_order(ccp_options.random_order)
 				local complete = mark_complete

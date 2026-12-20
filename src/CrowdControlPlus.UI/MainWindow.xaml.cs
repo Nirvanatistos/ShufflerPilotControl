@@ -616,8 +616,14 @@ public partial class MainWindow : Window
         {
             RuleMatchType.AnyGift => true,
             RuleMatchType.ExactGift when rule.GiftId > 0 => giftId == rule.GiftId ||
-                (giftId <= 0 && ResolveGift(giftName)?.Id == rule.GiftId),
+                (giftId <= 0 && ResolveGift(giftName, coins: coins)?.Id == rule.GiftId),
+            RuleMatchType.ExactGift when rule.ExactGiftCoins is int price => coins == price &&
+                (SameGiftName(rule.GiftName, giftName) || _giftsCatalog.Gifts.Any(gift => gift.Coins == price &&
+                    (SameGiftName(gift.NameEs, rule.GiftName) && MatchesCapturedGiftName(gift.NameEn, giftName) ||
+                     SameGiftName(gift.NameEn, rule.GiftName) && MatchesCapturedGiftName(gift.NameEs, giftName)))),
             RuleMatchType.ExactGift => SameGiftName(rule.GiftName, giftName) ||
+                (ResolveGift(rule.GiftName) is { Id: 0 } reference &&
+                    (SameGiftName(reference.NameEs, giftName) || SameGiftName(reference.NameEn, giftName))) ||
                 (giftId > 0 && GiftOptions().Any(gift => gift.Id == giftId &&
                     (SameGiftName(rule.GiftName, gift.NameEs) || SameGiftName(rule.GiftName, gift.NameEn)))),
             RuleMatchType.CoinTier => coins >= rule.MinCoins && coins <= rule.MaxCoins,
@@ -966,10 +972,12 @@ public partial class MainWindow : Window
         if (modeStr == "ExactGift")
         {
             rule.MatchType = RuleMatchType.ExactGift;
-            rule.GiftName = CmbRuleGiftPicker.Text.Trim();
+            var selectedGift = ReadGiftPicker(CmbRuleGiftPicker.Text);
+            rule.GiftName = selectedGift == null ? CmbRuleGiftPicker.Text.Trim() : GiftName(selectedGift);
             if (string.IsNullOrEmpty(rule.GiftName)) return;
             rule.GiftId = ReadGiftId(rule.GiftName);
-            if (rule.GiftId == 0) rule.GiftId = ResolveGift(rule.GiftName)?.Id ?? 0;
+            if (rule.GiftId == 0) rule.GiftId = (selectedGift ?? ResolveGift(rule.GiftName))?.Id ?? 0;
+            if (selectedGift is { Id: 0, Coins: > 0 }) rule.ExactGiftCoins = selectedGift.Coins;
         }
         else if (modeStr == "CoinTier")
         {
@@ -1032,12 +1040,12 @@ public partial class MainWindow : Window
         int count = int.TryParse(TxtSimCount.Text, out int c) ? Math.Max(1, c) : 1;
 
         if (string.IsNullOrWhiteSpace(rawGift)) return;
-        var matchedGift = ResolveGift(rawGift);
+        var matchedGift = ReadGiftPicker(rawGift) ?? ResolveGift(rawGift);
 
         string giftName = matchedGift != null
             ? (_cfg.Language == "en" ? matchedGift.NameEn : matchedGift.NameEs)
             : rawGift;
-        int coins = int.TryParse(TxtSimCoins.Text, out int customCoins) ? Math.Max(0, customCoins) : matchedGift?.Coins ?? 1;
+        int coins = int.TryParse(TxtSimCoins.Text, out int customCoins) ? Math.Max(0, customCoins) : (matchedGift is { Coins: > 0 } ? matchedGift.Coins : 1);
 
         TxtSimResult.Text = _cfg.Language == "en" ? "No available effect for this gift." : "Ningún efecto disponible para este regalo.";
         HandleGiftEvent(viewer, giftName, coins, count, false, true, matchedGift?.Id ?? ReadGiftId(rawGift), simulated: true);
