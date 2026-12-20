@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 2.2.5
+
+- Busca regalos escribiendo el comienzo del nombre en el selector de Regalos y Efectos. Los resultados conservan el precio en monedas.
+
 ## 2.2.4
 
 - Los efectos universales temporales conservan el tiempo restante al cambiar de juego, incluida la velocidad, el silencio y los efectos de mando.

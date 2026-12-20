@@ -385,7 +385,9 @@
 
                                         <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,8">
                                             <TextBlock Text="Regalo / Monedas / Comando" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                            <ComboBox x:Name="CmbRuleGiftPicker" IsEditable="True" ToolTip="Selecciona un regalo o escribe su nombre exacto o ID, por ejemplo #5655."/>
+                                            <ComboBox x:Name="CmbRuleGiftPicker" IsEditable="True" StaysOpenOnEdit="True"
+                                                      TextBoxBase.TextChanged="RuleGiftPicker_TextChanged"
+                                                      ToolTip="Escribe el comienzo del nombre para buscar regalos, o introduce su ID, por ejemplo #5655."/>
                                         </StackPanel>
 
 

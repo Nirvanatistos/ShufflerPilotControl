@@ -299,6 +299,9 @@ public partial class MainWindow : Window
     {
         var lang = _cfg.Language;
         var mode = (CmbRuleMatchType.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "ExactGift";
+        CmbRuleGiftPicker.IsTextSearchEnabled = mode != "ExactGift";
+        _giftSearchPrefix = "";
+        CmbRuleGiftPicker.Items.Filter = null;
         CmbRuleGiftPicker.Items.Clear();
 
         if (mode == "ExactGift")

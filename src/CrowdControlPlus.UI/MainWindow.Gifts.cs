@@ -2,6 +2,8 @@ using System.IO;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
 using ShufflerPilotControl.Models;
 using Microsoft.Win32;
 
@@ -31,6 +33,48 @@ public partial class MainWindow
             .ThenByDescending(gift => gift.Coins > 0).First());
 
     private IEnumerable<string> GiftNames() => PickerGifts().Select(GiftLabel);
+
+    private string _giftSearchPrefix = "";
+
+    private bool FilteringExactGifts =>
+        (CmbRuleMatchType?.SelectedItem as ComboBoxItem)?.Tag?.ToString() == "ExactGift";
+
+    private static bool GiftLabelStartsWith(string label, string prefix) =>
+        label.StartsWith(prefix, StringComparison.CurrentCultureIgnoreCase) ||
+        (label.StartsWith("Flor blanca (nombre sin confirmar)", StringComparison.Ordinal) &&
+            "Rosa blanca".StartsWith(prefix, StringComparison.CurrentCultureIgnoreCase));
+
+    private void RuleGiftPicker_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!FilteringExactGifts || e.OriginalSource is not TextBox { IsKeyboardFocused: true } editor)
+            return;
+
+        string text = editor.Text;
+        // Wait for the editable ComboBox to finish processing the keystroke.
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+        {
+            if (!FilteringExactGifts || !editor.IsKeyboardFocused || editor.Text != text ||
+                string.Equals(CmbRuleGiftPicker.SelectedItem as string, text, StringComparison.Ordinal))
+                return;
+
+            string prefix = text.Trim();
+            int caret = editor.CaretIndex;
+            if (!string.Equals(_giftSearchPrefix, prefix, StringComparison.CurrentCultureIgnoreCase))
+            {
+                _giftSearchPrefix = prefix;
+                CmbRuleGiftPicker.Items.Filter = prefix.Length == 0
+                    ? null
+                    : item => item is string label && GiftLabelStartsWith(label, prefix);
+            }
+            // Removing the previous selection can clear the editable text.
+            if (editor.Text != text)
+            {
+                CmbRuleGiftPicker.Text = text;
+                editor.CaretIndex = caret;
+            }
+            CmbRuleGiftPicker.IsDropDownOpen = CmbRuleGiftPicker.Items.Count > 0;
+        });
+    }
 
     private TikTokGiftInfo? ReadGiftPicker(string text)
     {
@@ -78,11 +122,11 @@ public partial class MainWindow
 
     private void UpdateLearnedGiftPickers()
     {
-        bool exact = (CmbRuleMatchType.SelectedValue as System.Windows.Controls.ComboBoxItem)?.Tag?.ToString() == "ExactGift";
         foreach (string name in GiftNames())
         {
             if (!CmbSimGift.Items.Contains(name)) CmbSimGift.Items.Add(name);
-            if (exact && !CmbRuleGiftPicker.Items.Contains(name)) CmbRuleGiftPicker.Items.Add(name);
+            if (FilteringExactGifts && !CmbRuleGiftPicker.Items.SourceCollection.Cast<object>().Contains(name))
+                CmbRuleGiftPicker.Items.Add(name);
         }
     }
 
