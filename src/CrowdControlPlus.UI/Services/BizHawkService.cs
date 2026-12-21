@@ -220,6 +220,7 @@ public class BizHawkService : IDisposable
         // Lua speed percentages use BizHawk's clock throttle.
         config["ClockThrottle"] = true;
         config["VSyncThrottle"] = false;
+        config["VSync"] = false;
         config["SoundThrottle"] = false;
         config["SuperHawkThrottle"] = false;
         config["Unthrottled"] = false;

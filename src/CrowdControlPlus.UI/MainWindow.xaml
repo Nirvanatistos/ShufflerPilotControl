@@ -31,7 +31,7 @@
                     <TextBlock ToolTip="Indica si la aplicación está conectada a TikTok LIVE." x:Name="TxtTikTokStatus" Text="TikTok: Desconectado" FontSize="11" Foreground="#FDA4AF" FontWeight="SemiBold"/>
                 </Border>
                 <Border x:Name="PillViewers" Background="#1E293B" CornerRadius="10" Padding="8,3" Margin="0,0,8,4" VerticalAlignment="Center" Visibility="Collapsed">
-                    <TextBlock ToolTip="Cantidad de espectadores que informa TikTok." x:Name="TxtViewers" Text="👁 0" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                    <TextBlock ToolTip="Espectadores simultáneos que informa TikTok. Una raya indica que aún no se recibió el dato." x:Name="TxtViewers" Text="👁 —" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
                 </Border>
                 <Button ToolTip="Abre las novedades y las opciones para instalar la actualización." x:Name="BtnUpdateAlert" Content="⬆ Nueva Versión" Style="{StaticResource TikTokButton}"
                         Margin="0,0,6,4" Padding="8,5" FontSize="11" Visibility="Collapsed" Click="BtnUpdateAlert_Click"/>

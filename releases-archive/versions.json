@@ -1,6 +1,13 @@
 {
-  "currentVersion": "2.2.5",
+  "currentVersion": "2.2.6",
   "versions": [
+    {
+      "version": "2.2.6",
+      "tag": "v2.2.6",
+      "installer": "ShufflerPilotControl-Setup-v2.2.6.exe",
+      "releaseUrl": "https://github.com/Nirvanatistos/ShufflerPilotControl/releases/tag/v2.2.6",
+      "notes": "Corrección de los efectos de velocidad y del contador de espectadores."
+    },
     {
       "version": "2.2.5",
       "tag": "v2.2.5",

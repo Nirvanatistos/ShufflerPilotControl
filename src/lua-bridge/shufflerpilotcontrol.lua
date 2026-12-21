@@ -161,6 +161,7 @@ local last_command_error = ''
 local frame_counter = 0
 local current_speed = 100
 local speed_until
+local pending_speeds = {}
 local last_player_button = ''
 local stream_paused = false
 local command_detail = ''
@@ -316,7 +317,16 @@ local function goal_pressed()
 end
 
 local function set_speed(percent)
-	client.speedmode(percent)
+	-- BizHawk's speedmode uses the alternate speed while Ctrl is held.
+	-- Set the active configuration directly. The run loop reads it every frame.
+	local settings = client.getconfig()
+	settings.ClockThrottle = true
+	settings.VSyncThrottle = false
+	settings.VSync = false
+	settings.SoundThrottle = false
+	settings.SuperHawkThrottle = false
+	settings.Unthrottled = false
+	settings.SpeedPercent = percent
 	current_speed = percent
 end
 
@@ -359,8 +369,21 @@ local function handle_command(cmd)
 		if not is_rom_loaded() then error('No hay un juego cargado.', 0) end
 		local pct = math.max(10, math.min(500, tonumber(cmd.percent) or 100))
 		local dur = tonumber(cmd.durationSeconds) or 10
-		set_speed(pct)
-		speed_until = pct ~= 100 and dur > 0 and os.time() + math.ceil(dur) or nil
+		if pct == 100 then
+			pending_speeds = {}
+			speed_until = nil
+			set_speed(100)
+		elseif speed_until then
+			table.insert(pending_speeds, {
+				percent = pct, duration = math.max(1, math.ceil(dur)),
+				banner = cmd.banner, color = tonumber(cmd.color)
+			})
+			command_detail = string.format('En cola · %d%%', pct)
+			return
+		else
+			set_speed(pct)
+			speed_until = os.time() + math.max(1, math.ceil(dur))
+		end
 		command_detail = string.format('%d%%', pct)
 	elseif act == 'restart_current_game' then
 		if not is_rom_loaded() then error('No hay un juego cargado.', 0) end
@@ -483,8 +506,12 @@ end
 
 local function update_speed_timer()
 	if not speed_until or os.time() < speed_until then return false end
-	speed_until = nil
-	set_speed(100)
+	local next_speed = table.remove(pending_speeds, 1)
+	set_speed(next_speed and next_speed.percent or 100)
+	speed_until = next_speed and os.time() + next_speed.duration or nil
+	if next_speed and next_speed.banner and next_speed.banner ~= '' then
+		add_osd(next_speed.banner, next_speed.color, 210)
+	end
 	return true
 end
 

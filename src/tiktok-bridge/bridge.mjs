@@ -144,7 +144,10 @@ async function connectToUser(username) {
 
   nextClient.on(EventType.roomUserSeq, (data) => {
     if (client !== nextClient) return;
-    emit({ type: "roomUserSeq", viewers: Number(data?.total ?? 0) });
+    const rawCount = data?.viewerCount;
+    if (typeof rawCount !== "number" && (typeof rawCount !== "string" || !/^\d+$/.test(rawCount))) return;
+    const viewers = Number(rawCount);
+    if (Number.isSafeInteger(viewers) && viewers >= 0) emit({ type: "roomUserSeq", viewers });
   });
 
   nextClient.on(EventType.liveEnded, () => {

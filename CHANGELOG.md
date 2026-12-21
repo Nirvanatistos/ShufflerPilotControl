@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 2.2.6
+
+- Los efectos de acelerar y ralentizar ajustan el ritmo activo de BizHawk. Si llegan varios seguidos, se ejecutan por turno.
+- El ojo de TikTok LIVE muestra los espectadores simultáneos que informa la plataforma. Mientras llega el dato, aparece una raya.
+
 ## 2.2.5
 
 - Busca regalos escribiendo el comienzo del nombre en el selector de Regalos y Efectos. Los resultados conservan el precio en monedas.

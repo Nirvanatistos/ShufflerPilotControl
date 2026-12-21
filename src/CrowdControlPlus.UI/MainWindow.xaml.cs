@@ -539,6 +539,11 @@ public partial class MainWindow : Window
         var l = _cfg.Language;
         if (ev.State == "connected")
         {
+            if (!_tikTokConnected)
+            {
+                TxtViewers.Text = "👁 —";
+                PillViewers.Visibility = Visibility.Visible;
+            }
             _tikTokConnected = true;
             TxtTikTokStatus.Text = $"{I18n.T("StatusTikTokOn", l)} (@{ev.Username})";
             PillTikTok.Background = new SolidColorBrush(Color.FromRgb(20, 83, 45));
@@ -549,6 +554,9 @@ public partial class MainWindow : Window
         }
         else if (ev.State == "connecting" || ev.State == "reconnecting")
         {
+            _tikTokConnected = false;
+            TxtViewers.Text = "👁 —";
+            PillViewers.Visibility = Visibility.Visible;
             TxtTikTokStatus.Text = I18n.T("StatusTikTokConnecting", l);
             PillTikTok.Background = new SolidColorBrush(Color.FromRgb(113, 63, 18));
             TxtTikTokStatus.Foreground = new SolidColorBrush(Color.FromRgb(253, 224, 71));
@@ -556,6 +564,7 @@ public partial class MainWindow : Window
         else
         {
             _tikTokConnected = false;
+            PillViewers.Visibility = Visibility.Collapsed;
             TxtTikTokStatus.Text = I18n.T("StatusTikTokOff", l);
             PillTikTok.Background = new SolidColorBrush(Color.FromRgb(63, 29, 43));
             TxtTikTokStatus.Foreground = new SolidColorBrush(Color.FromRgb(253, 164, 175));

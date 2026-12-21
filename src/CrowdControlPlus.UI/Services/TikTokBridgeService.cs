@@ -27,7 +27,7 @@ public class TikTokBridgeEvent
     public int DeltaDiamonds { get; set; }
     public int Count { get; set; }
     public int Total { get; set; }
-    public int Viewers { get; set; }
+    public long Viewers { get; set; }
 }
 
 public class TikTokBridgeService : IDisposable
