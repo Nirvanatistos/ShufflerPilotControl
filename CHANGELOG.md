@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 2.2.11
+
+- Los botones de la interfaz y de las ventanas emergentes usan el estilo del tema por defecto, con bordes redondeados y foco visible al navegar con el teclado.
+
 ## 2.2.10
 
 - El botón «Ahora no» de la ventana de novedades usa el estilo secundario del tema y tiene la misma altura que el botón de instalación.

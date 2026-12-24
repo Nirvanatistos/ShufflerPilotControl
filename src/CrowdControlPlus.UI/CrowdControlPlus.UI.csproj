@@ -8,7 +8,7 @@
     <ApplicationIcon>..\assets\icon.ico</ApplicationIcon>
     <AssemblyName>ShufflerPilotControl</AssemblyName>
     <RootNamespace>ShufflerPilotControl</RootNamespace>
-    <Version>2.2.10</Version>
+    <Version>2.2.11</Version>
     <Authors>Nirvanatistos</Authors>
     <Description>Cambios de juego y acciones de TikTok LIVE para Windows</Description>
   </PropertyGroup>
