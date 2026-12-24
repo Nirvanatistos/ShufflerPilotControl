@@ -108,8 +108,14 @@ public partial class MainWindow : Window
         }
         else if (_cfg.AutoCheckUpdates)
         {
-            _ = CheckUpdatesAsync(silent: true);
+            ContentRendered += CheckUpdatesOnStartup;
         }
+    }
+
+    private async void CheckUpdatesOnStartup(object? sender, EventArgs e)
+    {
+        ContentRendered -= CheckUpdatesOnStartup;
+        await CheckUpdatesAsync(silent: true);
     }
 
     private async void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
@@ -1111,9 +1117,12 @@ public partial class MainWindow : Window
                 BannerUpdate.Visibility = Visibility.Visible;
                 TxtBannerUpdate.Text = $"¡Nueva versión disponible: {latest.TagName} (actual: v{CurrentVersion})!";
                 TxtUpdateStatus.Text = $"Nueva versión disponible: {latest.TagName}";
+                if (silent && IsVisible && !_bizhawk.IsRunning && !_tikTokConnected)
+                    await InstallReleaseAsync(latest);
             }
             else
             {
+                _latestAvailableRelease = null;
                 BannerUpdate.Visibility = Visibility.Collapsed;
                 BtnUpdateAlert.Visibility = Visibility.Collapsed;
                 TxtUpdateStatus.Text = _releases.Count == 0
