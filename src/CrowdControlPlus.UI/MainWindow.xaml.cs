@@ -616,7 +616,7 @@ public partial class MainWindow : Window
             if (!sent) continue;
             if (!simulated) _ruleCooldowns[rule.Id] = DateTime.UtcNow.AddSeconds(Math.Max(0, rule.CooldownSeconds));
             TxtLatestAlertTitle.Text = $"🎁 {user} donó {giftName} x{count}";
-            TxtLatestAlertEffect.Text = $"⚡ {eff.Icon} {eff.GetName(_cfg.Language)}";
+            TxtLatestAlertEffect.Text = $"⚡ {eff.Icon} {ConfiguredEffectName(eff, rule)}";
         }
     }
 
@@ -660,7 +660,7 @@ public partial class MainWindow : Window
             if (!ExecuteEffect(eff, user, rule)) continue;
             if (!simulated) _ruleCooldowns[rule.Id] = DateTime.UtcNow.AddSeconds(Math.Max(0, rule.CooldownSeconds));
             TxtLatestAlertTitle.Text = $"💬 {user} usó {cmdText}";
-            TxtLatestAlertEffect.Text = $"⚡ {eff.Icon} {eff.GetName(_cfg.Language)}";
+            TxtLatestAlertEffect.Text = $"⚡ {eff.Icon} {ConfiguredEffectName(eff, rule)}";
         }
     }
 
@@ -693,7 +693,7 @@ public partial class MainWindow : Window
                 {
                     _lastEffectCommand = id;
                     _lastEffectName = effectName;
-                    TxtSimResult.Text = en ? $"Sent to game · {eff.GetName(_cfg.Language)}" : $"Enviado al juego · {eff.GetName(_cfg.Language)}";
+                    TxtSimResult.Text = en ? $"Sent to game · {effectName}" : $"Enviado al juego · {effectName}";
                     return true;
                 }
                 error = en ? "The game stopped." : "El juego se detuvo.";
