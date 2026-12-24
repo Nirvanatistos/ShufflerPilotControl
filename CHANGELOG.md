@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 2.2.10
+
+- El botón «Ahora no» de la ventana de novedades usa el estilo secundario del tema y tiene la misma altura que el botón de instalación.
+
 ## 2.2.9
 
 - Si la comprobación automática encuentra una versión más reciente, al abrir la aplicación aparecen sus novedades antes de ofrecer la descarga.

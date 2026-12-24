@@ -1238,7 +1238,11 @@ public partial class MainWindow : Window
         var panel = new DockPanel { Margin = new Thickness(24) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal,
             HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
-        var later = new Button { Content = "Ahora no", IsCancel = true, Margin = new Thickness(0, 0, 8, 0) };
+        var later = new Button
+        {
+            Content = "Ahora no", IsCancel = true, Margin = new Thickness(0, 0, 8, 0),
+            MinWidth = 96, Style = (Style)FindResource("ModernButton")
+        };
         var install = new Button { Content = "Instalar esta versión", IsDefault = true,
             Style = (Style)FindResource("PrimaryButton") };
         buttons.Children.Add(later);
