@@ -64,6 +64,8 @@ public class GiftRule
     public string GameId { get; set; } = "universal"; // "universal" or game id like "snes_smw"
     public string EffectId { get; set; } = "univ_speed_2x";
     public int CooldownSeconds { get; set; } = 3;
+    public int? DurationSeconds { get; set; }
+    public int? SpeedPercent { get; set; }
     public bool MultiplyByRepeat { get; set; } = false;
 }
 

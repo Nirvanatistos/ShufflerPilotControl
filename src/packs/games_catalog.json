@@ -3,6 +3,24 @@
   "updatedAt": "2026-12-10",
   "universalEffects": [
     {
+      "id": "univ_rewind_jump",
+      "nameEs": "Volver atrás de golpe",
+      "nameEn": "Jump backward",
+      "icon": "⏮",
+      "command": { "action": "rewind", "mode": "jump", "durationSeconds": 5 },
+      "descEs": "Vuelve de golpe a un momento anterior del juego actual.",
+      "descEn": "Jump straight back to an earlier point in the current game."
+    },
+    {
+      "id": "univ_rewind_playback",
+      "nameEs": "Rebobinar en pantalla",
+      "nameEn": "Visible rewind",
+      "icon": "⏪",
+      "command": { "action": "rewind", "mode": "playback", "durationSeconds": 5 },
+      "descEs": "Muestra momentos anteriores en orden inverso hasta llegar al punto elegido.",
+      "descEn": "Show earlier moments in reverse until the selected point."
+    },
+    {
       "id": "univ_speed_4x",
       "nameEs": "Velocidad 4×",
       "nameEn": "Speed 4×",

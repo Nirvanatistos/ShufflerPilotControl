@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 2.2.7
+
+- Novedades de cada versión antes de confirmar la descarga de una actualización.
+- Start queda bloqueado mientras se aplica un efecto general y se habilita cuando termina.
+- Dos recompensas para regresar hasta 15 segundos en el juego actual, con salto directo o rebobinado visible.
+- Cada regla puede ajustar la velocidad y la duración de las recompensas compatibles. Los efectos temporales admiten hasta 60 segundos.
+
 ## 2.2.6
 
 - Los efectos de acelerar y ralentizar ajustan el ritmo activo de BizHawk. Si llegan varios seguidos, se ejecutan por turno.

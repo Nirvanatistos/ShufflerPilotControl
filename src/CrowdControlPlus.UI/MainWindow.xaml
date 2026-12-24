@@ -393,7 +393,8 @@
 
                                         <StackPanel Grid.Row="0" Grid.Column="4" Margin="0,0,0,8">
                                             <TextBlock Text="Efecto a ejecutar" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                            <ComboBox ToolTip="Elige qué acción se aplica al juego que esté en pantalla cuando llegue el evento." x:Name="CmbRuleEffectPicker"/>
+                                            <ComboBox ToolTip="Elige qué acción se aplica al juego que esté en pantalla cuando llegue el evento." x:Name="CmbRuleEffectPicker" SelectionChanged="RuleEffectPicker_Changed"/>
+                                            <Button x:Name="BtnEffectSettings" Content="Ajustar efecto…" IsEnabled="False" HorizontalAlignment="Left" Margin="0,4,0,0" Click="BtnEffectSettings_Click"/>
                                         </StackPanel>
 
                                         <StackPanel Grid.Row="1" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right">
@@ -429,7 +430,10 @@
                                                         <CheckBox ToolTip="Activa o desactiva esta regla sin borrarla." IsChecked="{Binding Enabled}" VerticalAlignment="Center" Margin="0,0,8,0" Click="RuleToggle_Click"/>
                                                         <TextBlock Grid.Column="1" Text="{Binding TriggerSummary}" FontWeight="SemiBold" Foreground="{DynamicResource AccentRose}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                         <TextBlock Grid.Column="2" Text="{Binding EffectSummary}" Foreground="#E2E8F0" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis"/>
-                                                        <Button ToolTip="Elimina la regla de la lista." Grid.Column="3" Content="🗑" Tag="{Binding Id}" Style="{StaticResource ModernButton}" Padding="7,3" Click="BtnDeleteRule_Click"/>
+                                                        <StackPanel Grid.Column="3" Orientation="Horizontal">
+                                                            <Button Content="Ajustar…" Tag="{Binding Rule}" IsEnabled="{Binding CanAdjustEffect}" Click="BtnEditEffectSettings_Click" Margin="0,0,5,0"/>
+                                                            <Button ToolTip="Elimina la regla de la lista." Content="🗑" Tag="{Binding Id}" Style="{StaticResource ModernButton}" Padding="7,3" Click="BtnDeleteRule_Click"/>
+                                                        </StackPanel>
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>

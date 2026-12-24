@@ -388,7 +388,7 @@ public partial class MainWindow : Window
         foreach (var r in _cfg.GiftRules)
         {
             var eff = FindEffect(r.EffectId);
-            var effName = eff != null ? $"{eff.Icon} {eff.GetName(_cfg.Language)}" : r.EffectId;
+            var effName = eff != null ? $"{eff.Icon} {ConfiguredEffectName(eff, r)}" : r.EffectId;
 
             string trigger = r.MatchType switch
             {
@@ -404,6 +404,7 @@ public partial class MainWindow : Window
                 Id = r.Id,
                 Enabled = r.Enabled,
                 Rule = r,
+                CanAdjustEffect = EffectValue(eff, "durationSeconds") != null,
                 TriggerSummary = trigger,
                 EffectSummary = $"{effName} ({r.CooldownSeconds}s CD)"
             });
@@ -608,7 +609,7 @@ public partial class MainWindow : Window
             bool sent = false;
             for (int i = 0; i < times; i++)
             {
-                if (!ExecuteEffect(eff, user)) break;
+                if (!ExecuteEffect(eff, user, rule)) break;
                 sent = true;
             }
 
@@ -656,14 +657,14 @@ public partial class MainWindow : Window
             var eff = FindEffect(rule.EffectId);
             if (eff == null) continue;
 
-            if (!ExecuteEffect(eff, user)) continue;
+            if (!ExecuteEffect(eff, user, rule)) continue;
             if (!simulated) _ruleCooldowns[rule.Id] = DateTime.UtcNow.AddSeconds(Math.Max(0, rule.CooldownSeconds));
             TxtLatestAlertTitle.Text = $"💬 {user} usó {cmdText}";
             TxtLatestAlertEffect.Text = $"⚡ {eff.Icon} {eff.GetName(_cfg.Language)}";
         }
     }
 
-    private bool ExecuteEffect(EffectDefinition eff, string donor)
+    private bool ExecuteEffect(EffectDefinition eff, string donor, GiftRule? rule = null)
     {
         var status = _bizhawk.ReadStatus();
         string? error = null;
@@ -674,10 +675,15 @@ public partial class MainWindow : Window
             error = en ? "This type of effect is disabled." : "Este tipo de efecto está desactivado en Inicio.";
         else if (!_bizhawk.IsRunning || status is not { Running: true } || status.SystemId == "NULL")
             error = en ? "Start a game to send effects." : "Inicia un juego para enviar efectos.";
+        var effectName = ConfiguredEffectName(eff, rule);
         var payload = new Dictionary<string, object>(eff.Command)
         {
-            ["banner"] = $"{donor}: {eff.GetName(_cfg.Language)}"
+            ["banner"] = $"{donor}: {effectName}"
         };
+        if (rule?.DurationSeconds is int duration && EffectValue(eff, "durationSeconds") != null)
+            payload["durationSeconds"] = Math.Clamp(duration, 1, EffectDurationLimit(eff));
+        if (rule?.SpeedPercent is int speed && EffectValue(eff, "percent") != null)
+            payload["percent"] = Math.Clamp(speed, 10, 500);
         if (status != null && !string.IsNullOrEmpty(status.RomHash)) payload["rom_hash"] = status.RomHash;
         if (error == null)
         {
@@ -686,7 +692,7 @@ public partial class MainWindow : Window
                 if (_bizhawk.SendCommand(payload) is int id)
                 {
                     _lastEffectCommand = id;
-                    _lastEffectName = eff.GetName(_cfg.Language);
+                    _lastEffectName = effectName;
                     TxtSimResult.Text = en ? $"Sent to game · {eff.GetName(_cfg.Language)}" : $"Enviado al juego · {eff.GetName(_cfg.Language)}";
                     return true;
                 }
@@ -977,6 +983,8 @@ public partial class MainWindow : Window
         var rule = new GiftRule
         {
             EffectId = effectId,
+            DurationSeconds = _draftEffectSettings.DurationSeconds,
+            SpeedPercent = _draftEffectSettings.SpeedPercent,
             CooldownSeconds = int.TryParse(TxtRuleCooldown.Text, out int cd) ? Math.Max(0, cd) : 3,
             MultiplyByRepeat = ChkRuleMultiply.IsChecked == true
         };
@@ -1120,8 +1128,11 @@ public partial class MainWindow : Window
         }
     }
 
-    private void BtnUpdateAlert_Click(object sender, RoutedEventArgs e) =>
-        ShowSettingsSection("Actualizaciones y versiones", VersionSettings);
+    private async void BtnUpdateAlert_Click(object sender, RoutedEventArgs e)
+    {
+        if (_latestAvailableRelease is { } release)
+            await InstallReleaseAsync(release);
+    }
 
     private async void BtnUpdateNow_Click(object sender, RoutedEventArgs e)
     {
@@ -1153,7 +1164,7 @@ public partial class MainWindow : Window
 
     private async Task InstallReleaseAsync(GitHubReleaseInfo release)
     {
-        if (_updateInProgress) return;
+        if (_updateInProgress || !ShowReleasePreview(release)) return;
         if (_bizhawk.IsRunning || _tikTokConnected)
         {
             const string message = "Detén la partida y desconecta TikTok antes de actualizar.";
@@ -1211,6 +1222,33 @@ public partial class MainWindow : Window
 
         if (handedOff) Application.Current.Shutdown();
         else if (error != null) MessageBox.Show(owner, error, "No se pudo actualizar", MessageBoxButton.OK, MessageBoxImage.Error);
+    }
+
+    private bool ShowReleasePreview(GitHubReleaseInfo release)
+    {
+        var panel = new DockPanel { Margin = new Thickness(24) };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
+        var later = new Button { Content = "Ahora no", IsCancel = true, Margin = new Thickness(0, 0, 8, 0) };
+        var install = new Button { Content = "Instalar esta versión", IsDefault = true,
+            Style = (Style)FindResource("PrimaryButton") };
+        buttons.Children.Add(later);
+        buttons.Children.Add(install);
+        DockPanel.SetDock(buttons, Dock.Bottom);
+        panel.Children.Add(buttons);
+        var notes = string.IsNullOrWhiteSpace(release.Body) ? "Esta versión no tiene notas publicadas."
+            : string.Join("\n", release.Body.Replace("\r", "").Split('\n').Select(line =>
+                line.StartsWith("- ", StringComparison.Ordinal) ? "• " + line[2..] : line.TrimStart('#').TrimStart()));
+        panel.Children.Add(new ScrollViewer
+        {
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Content = new TextBlock { Text = notes, TextWrapping = TextWrapping.Wrap, LineHeight = 22 }
+        });
+        var owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(window => window.IsActive) ?? this;
+        var dialog = CreateUpdateDialog(owner, $"Novedades de {release.TagName}", panel);
+        dialog.Height = Math.Min(440, SystemParameters.WorkArea.Height - 40);
+        install.Click += (_, _) => dialog.DialogResult = true;
+        return dialog.ShowDialog() == true;
     }
 
     private static Window CreateUpdateDialog(Window owner, string title, FrameworkElement content)
@@ -1293,6 +1331,7 @@ public class ChatFeedEntry
 
 public class GiftRuleViewModel
 {
+    public bool CanAdjustEffect { get; set; }
     public string Id { get; set; } = "";
     public bool Enabled { get; set; }
     public GiftRule Rule { get; set; } = new();

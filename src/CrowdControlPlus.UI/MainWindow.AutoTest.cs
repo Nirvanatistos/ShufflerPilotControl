@@ -79,7 +79,7 @@ public partial class MainWindow
         var pool = _gamesCatalog.UniversalEffects
             .Where(IsEffectEnabled)
             .Where(effect => (!effect.Command.TryGetValue("action", out var action) ||
-                 action?.ToString() is not ("savestate_troll" or "restart_current_game")))
+                 action?.ToString() is not ("savestate_troll" or "restart_current_game" or "rewind")))
             .ToList();
         if (IncludedGames().Count < 2) pool.RemoveAll(effect => effect.Id == "univ_force_swap");
         if (pool.Count == 0) { ScheduleAutoTest(now); return; }

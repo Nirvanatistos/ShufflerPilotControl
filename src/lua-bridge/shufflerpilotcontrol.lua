@@ -171,6 +171,14 @@ local osd_alerts = {}
 local timed_effects = {}
 local audio_before_mute
 local loading_game = false
+local block_start_once = false
+local frame_buttons = {}
+local reward_overrides_applied = false
+local rewind_states = {}
+local rewind_target
+local rewind_next_frame = 0
+local rewind_sample_frame = 0
+local rewind_supported = true
 local checkpoint_slot_file = 'ccp-ipc/checkpoint.state'
 
 local function countdown_second()
@@ -210,6 +218,7 @@ local function write_status()
 
 	local active_names = {}
 	if speed_until then table.insert(active_names, string.format('Speed %d%%', current_speed)) end
+	if rewind_target then table.insert(active_names, 'Rebobinando') end
 	for _, eff in ipairs(timed_effects) do
 		table.insert(active_names, eff.label or eff.kind)
 	end
@@ -358,6 +367,63 @@ local portable_actions = {
 	force_swap = true, osd_alert = true, restart_current_game = true
 }
 
+local function clear_rewind_history()
+	for _, state in ipairs(rewind_states) do memorysavestate.removestate(state.id) end
+	rewind_states = {}
+	rewind_target = nil
+	rewind_sample_frame = is_rom_loaded() and emu.framecount() or 0
+end
+
+local function update_rewind()
+	if rewind_target then
+		if frame_counter >= rewind_next_frame then
+			local state = table.remove(rewind_states)
+			memorysavestate.loadcorestate(state.id)
+			memorysavestate.removestate(state.id)
+			if #rewind_states < rewind_target then
+				rewind_target = nil
+				rewind_sample_frame = emu.framecount()
+				block_start_once = true
+			else
+				rewind_next_frame = frame_counter + 8
+			end
+		end
+		return
+	end
+	local frame = emu.framecount()
+	if not rewind_supported or frame - rewind_sample_frame < 60 then return end
+	rewind_sample_frame = frame
+	local ok, id = pcall(memorysavestate.savecorestate)
+	if not ok or type(id) ~= 'string' or id == '' then
+		rewind_supported = false
+		return
+	end
+	table.insert(rewind_states, { id = id, frame = frame })
+	if #rewind_states > 16 then memorysavestate.removestate(table.remove(rewind_states, 1).id) end
+end
+
+local function start_rewind(cmd)
+	if not rewind_supported then error('El núcleo actual no admite rebobinado.', 0) end
+	if rewind_target then error('Ya hay un rebobinado en curso.', 0) end
+	local seconds = math.max(1, math.min(15, tonumber(cmd.durationSeconds) or 5))
+	local frame = emu.framecount()
+	local target = frame - seconds * 60
+	local index = #rewind_states
+	while index > 1 and rewind_states[index].frame > target do index = index - 1 end
+	if index == 0 then error('Aún no hay historial para rebobinar. Juega unos segundos.', 0) end
+	local state = rewind_states[index]
+	command_detail = string.format('Retroceso de %.1f s', (frame - state.frame) / 60)
+	if cmd.mode == 'playback' then
+		rewind_target = index
+		rewind_next_frame = frame_counter
+	else
+		memorysavestate.loadcorestate(state.id)
+		while #rewind_states >= index do memorysavestate.removestate(table.remove(rewind_states).id) end
+		rewind_sample_frame = emu.framecount()
+	end
+	block_start_once = true
+end
+
 local function handle_command(cmd)
 	if type(cmd) ~= 'table' or not cmd.action then return end
 	if cmd.rom_hash and not portable_actions[cmd.action] and (not is_rom_loaded() or gameinfo.getromhash() ~= cmd.rom_hash) then
@@ -368,7 +434,7 @@ local function handle_command(cmd)
 	if act == 'set_speed' then
 		if not is_rom_loaded() then error('No hay un juego cargado.', 0) end
 		local pct = math.max(10, math.min(500, tonumber(cmd.percent) or 100))
-		local dur = tonumber(cmd.durationSeconds) or 10
+		local dur = math.min(60, tonumber(cmd.durationSeconds) or 10)
 		if pct == 100 then
 			pending_speeds = {}
 			speed_until = nil
@@ -389,15 +455,20 @@ local function handle_command(cmd)
 		if not is_rom_loaded() then error('No hay un juego cargado.', 0) end
 		-- Keep a recoverable state in the shuffler's usual backup rotation.
 		save_current_game()
+		clear_rewind_history()
 		local hash = gameinfo.getromhash()
 		plugin.during_game_change(client.reboot_core)
 		if not is_rom_loaded() or gameinfo.getromhash() ~= hash then
 			error('No se pudo reiniciar el juego actual.', 0)
 		end
 		frames_since_restart = 0
+		rewind_supported = true
+		block_start_once = true
 		command_detail = 'Reinicio del juego actual'
+	elseif act == 'rewind' then
+		start_rewind(cmd)
 	elseif act == 'freeze_player' then
-		local dur = math.max(1, math.min(15, tonumber(cmd.durationSeconds) or 4))
+		local dur = math.max(1, math.min(60, tonumber(cmd.durationSeconds) or 4))
 		table.insert(timed_effects, {
 			kind = 'joypad',
 			label = cmd.label or 'Freeze Player',
@@ -409,9 +480,10 @@ local function handle_command(cmd)
 		paused_until = nil
 		client.togglepause()
 	elseif act == 'pause_for' then
-		paused_until = os.time() + math.max(1, math.min(15, tonumber(cmd.durationSeconds) or 3))
+		paused_until = os.time() + math.max(1, math.min(60, tonumber(cmd.durationSeconds) or 3))
 		client.pause()
 	elseif act == 'force_swap' then
+		block_start_once = true
 		if cmd.target_game and cmd.target_game ~= '' and swap_game then
 			swap_game(cmd.target_game)
 		elseif swap_game_delay then
@@ -436,7 +508,7 @@ local function handle_command(cmd)
 			if update_next_swap_time then update_next_swap_time() end
 		end
 	elseif act == 'joypad_effect' then
-		local dur = math.max(1, math.min(30, tonumber(cmd.durationSeconds) or 8))
+		local dur = math.max(1, math.min(60, tonumber(cmd.durationSeconds) or 8))
 		table.insert(timed_effects, {
 			kind = 'joypad',
 			label = cmd.label or ('Input: ' .. (cmd.mode or 'spam')),
@@ -445,7 +517,7 @@ local function handle_command(cmd)
 			frames_left = math.floor(dur * 60)
 		})
 	elseif act == 'audio_mute' then
-		local dur = math.max(1, math.min(30, tonumber(cmd.durationSeconds) or 10))
+		local dur = math.max(1, math.min(60, tonumber(cmd.durationSeconds) or 10))
 		if audio_before_mute == nil then audio_before_mute = client.GetSoundOn() end
 		client.SetSoundOn(false)
 		table.insert(timed_effects, {
@@ -454,14 +526,17 @@ local function handle_command(cmd)
 			frames_left = math.floor(dur * 60)
 		})
 	elseif act == 'savestate_troll' then
+		block_start_once = true
 		local sub = cmd.mode or 'quick_load'
 		if sub == 'save_checkpoint' then
 			savestate.save(checkpoint_slot_file)
 		elseif sub == 'load_checkpoint' then
+			clear_rewind_history()
 			savestate.load(checkpoint_slot_file)
 		elseif sub == 'quick_save' then
 			savestate.saveslot(1)
 		elseif sub == 'quick_load' then
+			clear_rewind_history()
 			savestate.loadslot(1)
 		end
 	elseif act == 'osd_alert' then
@@ -532,6 +607,7 @@ function plugin.poll_paused()
 	local speed_reset = update_speed_timer()
 	if paused_until and os.time() >= paused_until then
 		paused_until = nil
+		block_start_once = true
 		client.unpause()
 		write_status()
 	elseif speed_reset then
@@ -547,6 +623,19 @@ local function player_port(system)
 		if joypad.getwithmovie(1).A == nil then return nil end
 	end
 	return 1
+end
+
+function plugin.apply_reward_input()
+	if not is_rom_loaded() then return end
+	local blocked = block_start_once or speed_until ~= nil or paused_until ~= nil or rewind_target ~= nil or #timed_effects > 0
+	if blocked then frame_buttons.Start = false end
+	local overrides = next(frame_buttons) ~= nil
+	if overrides or reward_overrides_applied then
+		joypad.set(frame_buttons, player_port(emu.getsystemid()))
+	end
+	reward_overrides_applied = overrides
+	block_start_once = false
+	frame_buttons = {}
 end
 
 local function update_timed_effects()
@@ -583,7 +672,9 @@ local function update_timed_effects()
 					out[button_name(pick)] = true
 				end
 			end
-			pcall(joypad.set, out, port)
+			for button, pressed in pairs(out) do
+				if frame_buttons[button] == nil then frame_buttons[button] = pressed end
+			end
 		end
 
 		local expired = eff.frames_left <= 0
@@ -592,6 +683,7 @@ local function update_timed_effects()
 		end
 
 		if expired then
+			block_start_once = true
 			if eff.kind == 'unpause' then
 				client.unpause()
 			end
@@ -765,6 +857,8 @@ function plugin.on_setup(data, settings)
 end
 
 function plugin.on_game_load(data, settings)
+	clear_rewind_history()
+	rewind_supported = true
 	last_player_button = ''
 	goal_key_down = goal_pressed()
 	ensure_dirs()
@@ -784,8 +878,14 @@ function plugin.on_frame(data, settings)
 	plugin.sync_session_pause()
 	if stream_paused then return end
 	process_inbox()
+	if client.ispaused() then return end
 	update_speed_timer()
-	adjust_swap_clock()
+	update_rewind()
+	if rewind_target then
+		if next_swap_time and next_swap_time < math.huge then next_swap_time = next_swap_time + 1 end
+	else
+		adjust_swap_clock()
+	end
 	local goal = goal_pressed()
 	if goal and not goal_key_down and running and frames_since_restart > 15 then
 		goal_key_down = true

@@ -133,6 +133,7 @@ do
 						emu.yield()
 						bridge.poll_paused()
 					end
+					bridge.apply_reward_input()
 					frameadvance()
 				end
 				if callback then callback() end
