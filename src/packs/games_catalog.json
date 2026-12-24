@@ -3,6 +3,19 @@
   "updatedAt": "2026-12-10",
   "universalEffects": [
     {
+      "id": "univ_speed_4x",
+      "nameEs": "Velocidad 4×",
+      "nameEn": "Speed 4×",
+      "icon": "⚡",
+      "command": {
+        "action": "set_speed",
+        "percent": 400,
+        "durationSeconds": 8
+      },
+      "descEs": "Ejecuta el juego al 400% durante ocho segundos.",
+      "descEn": "Runs the game at 400% for eight seconds."
+    },
+    {
       "id": "univ_rewind_jump",
       "nameEs": "Volver atrás de golpe",
       "nameEn": "Jump backward",
@@ -19,19 +32,6 @@
       "command": { "action": "rewind", "mode": "playback", "durationSeconds": 5 },
       "descEs": "Muestra momentos anteriores en orden inverso hasta llegar al punto elegido.",
       "descEn": "Show earlier moments in reverse until the selected point."
-    },
-    {
-      "id": "univ_speed_4x",
-      "nameEs": "Velocidad 4×",
-      "nameEn": "Speed 4×",
-      "icon": "⚡",
-      "command": {
-        "action": "set_speed",
-        "percent": 400,
-        "durationSeconds": 8
-      },
-      "descEs": "Ejecuta el juego al 400% durante ocho segundos.",
-      "descEn": "Runs the game at 400% for eight seconds."
     },
     {
       "id": "univ_speed_5x",
