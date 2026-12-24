@@ -413,14 +413,8 @@ local function start_rewind(cmd)
 	if index == 0 then error('Aún no hay historial para rebobinar. Juega unos segundos.', 0) end
 	local state = rewind_states[index]
 	command_detail = string.format('Retroceso de %.1f s', (frame - state.frame) / 60)
-	if cmd.mode == 'playback' then
-		rewind_target = index
-		rewind_next_frame = frame_counter
-	else
-		memorysavestate.loadcorestate(state.id)
-		while #rewind_states >= index do memorysavestate.removestate(table.remove(rewind_states).id) end
-		rewind_sample_frame = emu.framecount()
-	end
+	rewind_target = index
+	rewind_next_frame = frame_counter
 	block_start_once = true
 end
 

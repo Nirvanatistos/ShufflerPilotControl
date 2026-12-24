@@ -56,6 +56,8 @@ public class ConfigStore
             var cfg = JsonSerializer.Deserialize<AppConfig>(json, JsonOpts) ?? CreateDefaultConfig();
             cfg.ExcludedGames = new HashSet<string>(cfg.ExcludedGames, StringComparer.OrdinalIgnoreCase);
             cfg.GiftRules.RemoveAll(rule => rule.GameId != "universal");
+            foreach (var rule in cfg.GiftRules.Where(rule => rule.EffectId == "univ_rewind_jump"))
+                rule.EffectId = "univ_rewind_playback";
             cfg.Shuffler.EnabledPlugins.RemoveAll(plugin => plugin == "crowdcontrolplus");
             if (cfg.Shuffler.EnabledPlugins.Count == 0)
                 cfg.Shuffler.EnabledPlugins.Add("shufflerpilotcontrol");

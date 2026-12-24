@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 2.2.8
+
+- El único efecto de retroceso es «Rebobinar en pantalla». Las reglas de salto directo pasan a usar ese efecto y conservan su duración.
+
 ## 2.2.7
 
 - Novedades de cada versión antes de confirmar la descarga de una actualización.
