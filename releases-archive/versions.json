@@ -1,6 +1,13 @@
 {
-  "currentVersion": "2.2.11",
+  "currentVersion": "2.2.12",
   "versions": [
+    {
+      "version": "2.2.12",
+      "tag": "v2.2.12",
+      "installer": "ShufflerPilotControl-Setup-v2.2.12.exe",
+      "releaseUrl": "https://github.com/Nirvanatistos/ShufflerPilotControl/releases/tag/v2.2.12",
+      "notes": "Etiqueta para el selector del mando en pantalla."
+    },
     {
       "version": "2.2.11",
       "tag": "v2.2.11",

@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 2.2.12
+
+- En Apariencia y mandos, el desplegable para colocar u ocultar el mando tiene la etiqueta «Mando en pantalla».
+
 ## 2.2.11
 
 - Los botones de la interfaz y de las ventanas emergentes usan el estilo del tema por defecto, con bordes redondeados y foco visible al navegar con el teclado.

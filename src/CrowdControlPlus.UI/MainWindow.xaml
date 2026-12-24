@@ -541,13 +541,17 @@
                                         <TextBlock Text="Tema" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                         <ComboBox ToolTip="Cambia los colores de la interfaz." x:Name="CmbTheme" Width="160" SelectionChanged="CmbTheme_Changed"/>
                                     </WrapPanel>
-                                        <ComboBox ToolTip="Elige la esquina del mando sobre el juego o escóndelo." x:Name="CmbInputCorner" Width="200" Margin="0,0,0,10" HorizontalAlignment="Left" SelectionChanged="GameDisplayOptions_Changed">
+                                    <WrapPanel Margin="0,0,0,10">
+                                        <TextBlock x:Name="LblInputCorner" Text="Mando en pantalla" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <ComboBox ToolTip="Elige la esquina del mando sobre el juego o escóndelo." x:Name="CmbInputCorner" Width="200"
+                                                  AutomationProperties.LabeledBy="{Binding ElementName=LblInputCorner}" SelectionChanged="GameDisplayOptions_Changed">
                                             <ComboBoxItem Content="Mando en pantalla · oculto" Tag=""/>
                                             <ComboBoxItem Content="Mando · abajo izquierda" Tag="bottom-left"/>
                                             <ComboBoxItem Content="Mando · abajo derecha" Tag="bottom-right"/>
                                             <ComboBoxItem Content="Mando · arriba izquierda" Tag="top-left"/>
                                             <ComboBoxItem Content="Mando · arriba derecha" Tag="top-right"/>
                                         </ComboBox>
+                                    </WrapPanel>
                                     <TextBlock Text="🎮 Controles, Joysticks y Savestates de BizHawk: BizHawk detecta automáticamente controles USB/Bluetooth/Xbox/PS. Puedes configurar teclas o botones en BizHawk → Config → Controllers, y guardar/cargar savestates rápidos con F1–F10 o Shift+F1–F10. Tus ajustes se conservan en la carpeta App."
                                                Foreground="{DynamicResource TextMuted}" FontSize="12" TextWrapping="Wrap"/>
                                 </StackPanel>
