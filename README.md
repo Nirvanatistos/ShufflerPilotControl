@@ -1,33 +1,40 @@
 # ShufflerPilotControl
 
-Cambia automáticamente entre tus juegos retro durante una transmisión de TikTok LIVE. Asigna regalos reales a acciones como duplicar la velocidad, ralentizar, pausar, reiniciar o cambiar el juego actual. El shuffler guarda el progreso de cada juego cuando cambia de ROM. Pulsa **Meta cumplida** en la barra superior para retirar el juego activo de la rotación de la partida.
+Convierte los regalos de TikTok LIVE en desafíos para tu partida retro. Elige qué hace cada regalo, juega en una sola ventana y deja que el shuffler alterne entre tus juegos sin perder el progreso.
 
-![Ventana principal de ShufflerPilotControl](docs/screenshots/main-window.png)
+**[Descargar para Windows x64 · 2.2.17](https://github.com/Nirvanatistos/ShufflerPilotControl/releases/download/v2.2.17/ShufflerPilotControl-Setup-v2.2.17.exe)** · [Guía paso a paso](docs/guia.md) · [Regalos y efectos](docs/regalos.md) · [Solución de problemas](docs/ayuda.md)
 
-## Instalar y salir en vivo
+![Inicio de ShufflerPilotControl 2.2.17 y sus cuatro pasos de preparación](docs/screenshots/main-window.png)
 
-1. Descarga el instalador para Windows de [GitHub Releases](https://github.com/Nirvanatistos/ShufflerPilotControl/releases/latest). El instalador descarga y verifica BizHawk 2.11.1 desde su publicación oficial.
-2. Sigue los pasos de **Inicio**. El botón rojo indica qué hacer y los verdes están listos. Importa tus ROMs, prueba el arranque y confirma los controles por consola.
-3. Ajusta el intervalo de cambios, elige una acción para cada regalo y pulsa **Confirmar asignación de regalos**. Las reglas iniciales incluyen Rosa para velocidad 2× y Helado para cámara lenta.
-4. Inicia la partida y tu transmisión. Escribe tu usuario de TikTok y pulsa **Conectar TikTok**. Cuando indique que está conectado, los regalos reales que coincidan con tus reglas activarán los efectos.
+## ¿Qué cambió desde la 2.2.14?
 
-Pulsa **Nueva partida** para empezar desde cero. Al cerrar puedes guardar o descartar los avances de esa sesión. Las partidas guardadas se pueden continuar o renombrar desde **Inicio**.
+- **Una sola acción para acelerar.** Con **Aumentar velocidad**, elige de 1,05× a 5× y de 1 a 60 segundos por regalo. Las reglas anteriores conservan la velocidad y el tiempo que les diste.
+- **Cada regalo suma tiempo.** Tres rosas de 10 segundos a 2× dan 30 segundos a 2×. Si llega otra velocidad, espera su turno.
+- **Modo ciego.** Oculta la imagen mientras siguen el juego, el audio y los controles. La pantalla vuelve al terminar el tiempo.
+- **Pruebas sin directo.** Ajusta la aceleración desde Pruebas rápidas o Simulador sin cambiar las reglas guardadas.
 
-Para ensayar sin transmitir, usa **Pruebas rápidas** o **Simulador**. **Prueba automática** se activa manualmente y empieza desactivada.
+## Tu primera partida
 
-## Actualizaciones y desinstalación
+1. Ejecuta el instalador. La primera instalación necesita internet para descargar y verificar BizHawk 2.11.1. El programa es gratuito y no incluye juegos ni firmware.
+2. En **Inicio**, sigue los botones rojos. Importa tus juegos, prueba el arranque, configura el mando o teclado y asigna al menos un regalo. Los pasos completados quedan verdes.
+3. Pulsa **Jugar** y ensaya en **Simulador**. Cuando estés en directo, escribe tu usuario en **Inicio** y pulsa **Conectar TikTok**.
 
-Al iniciar, la aplicación consulta GitHub Releases. Si hay una nueva versión, puedes descargarla e instalarla desde la aplicación. La descarga se verifica con el tamaño y la huella SHA-256 publicados por GitHub. Una ventana muestra el progreso y, al reiniciar, se abren las [novedades de la versión instalada](docs/screenshots/update-notes.png).
+Puedes jugar con NES, Super Nintendo, Nintendo 64, Sega Genesis / Mega Drive, Game Boy, Game Boy Color y Game Boy Advance. Consulta los [formatos de archivo y la configuración de controles](docs/guia.md).
 
-Consulta [Versiones anteriores](releases-archive/) y el [registro de cambios](CHANGELOG.md). Al desinstalar, puedes elegir si borras también la configuración y las partidas guardadas. Los juegos importados se conservan.
+## Elige qué quieres hacer
 
-## Créditos y compilación
+| Quiero… | Dónde empezar |
+|---|---|
+| Alternar juegos, retirar uno al cumplir la meta o continuar mañana | [Rotación y partidas](docs/guia.md#rotación-y-partidas) |
+| Asignar una Rosa a 2× y una Galaxia a 4× | [Tutorial de regalos](docs/regalos.md) |
+| Ver las 15 acciones y entender los combos | [Catálogo de efectos](docs/regalos.md#las-15-acciones) |
+| Probar sin gastar monedas | [Ensayo con tres rosas](docs/regalos.md#ensayo-con-tres-rosas) |
+| Actualizar, volver a otra versión o resolver un problema | [Ayuda](docs/ayuda.md) |
 
-- [BizHawk](https://github.com/TASEmulators/BizHawk), emulador.
-- [authorblues/bizhawk-shuffler-2](https://github.com/authorblues/bizhawk-shuffler-2), motor de cambios y estados.
-- [PirateTok/live-js](https://github.com/PirateTok/live-js), puente para eventos de TikTok LIVE.
-- [Avisos de terceros](docs/licencias/).
+[Última publicación](https://github.com/Nirvanatistos/ShufflerPilotControl/releases/latest) · [Instaladores anteriores](releases-archive/) · [Registro de cambios](CHANGELOG.md) · [Informar un problema](https://github.com/Nirvanatistos/ShufflerPilotControl/issues)
 
-Acerca el puntero a un botón o campo para ver su explicación. Las opciones avanzadas están a la vista en **Juegos** y los efectos disponibles se aplican al juego activo.
+## Créditos y desarrollo
 
-La interfaz se compila con .NET 8 para Windows. Para generar el instalador, publica el proyecto de interfaz en su carpeta publish/local, prepara en App el motor de authorblues y Node.js 24.13.0 con las dependencias instaladas desde src/tiktok-bridge, y compila src/installer/ShufflerPilotControl.iss con Inno Setup 6.
+Proyecto de **Nirvana Tis Tos** · [NirvanaRuns](https://nirvanaruns.cl). Usa [BizHawk](https://github.com/TASEmulators/BizHawk) para emular, [bizhawk-shuffler-2 de authorblues](https://github.com/authorblues/bizhawk-shuffler-2) para la rotación y [PirateTok/live-js](https://github.com/PirateTok/live-js) para los eventos de TikTok LIVE. [Avisos de terceros](docs/licencias/).
+
+La interfaz WPF se compila con .NET 8 para Windows. Para empaquetar, publica el proyecto de interfaz en `src/CrowdControlPlus.UI/publish/local` como ejecutable único autocontenido para win-x64. Prepara el motor de authorblues en `App/shuffler` y Node.js 24.13.0 con las dependencias de `src/tiktok-bridge` en `App/tiktok-bridge`. Compila `src/installer/ShufflerPilotControl.iss` con Inno Setup 6. El repositorio contiene el código de la aplicación y requiere preparar esas dependencias por separado.

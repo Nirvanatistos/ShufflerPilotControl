@@ -59,6 +59,22 @@ public class ConfigStore
                 rule.EffectId is "univ_mute_audio" or "univ_pause" or "univ_spam_jump" or "univ_flight");
             foreach (var rule in cfg.GiftRules.Where(rule => rule.EffectId == "univ_rewind_jump"))
                 rule.EffectId = "univ_rewind_playback";
+            // Old presets stored only overrides. Recover both defaults independently.
+            foreach (var rule in cfg.GiftRules)
+            {
+                int percent = rule.EffectId switch
+                {
+                    "univ_speed_2x" => 200,
+                    "univ_speed_3x" => 300,
+                    "univ_speed_4x" => 400,
+                    "univ_speed_5x" => 500,
+                    _ => 0
+                };
+                if (percent == 0) continue;
+                rule.SpeedPercent ??= percent;
+                rule.DurationSeconds ??= percent == 200 ? 10 : 8;
+                rule.EffectId = "univ_speed_up";
+            }
             cfg.Shuffler.EnabledPlugins.RemoveAll(plugin => plugin == "crowdcontrolplus");
             if (cfg.Shuffler.EnabledPlugins.Count == 0)
                 cfg.Shuffler.EnabledPlugins.Add("shufflerpilotcontrol");
@@ -116,9 +132,9 @@ public class ConfigStore
 
     public static List<GiftRule> BuildRecommendedRules() => new()
     {
-        new GiftRule { MatchType = RuleMatchType.ExactGift, GiftName = "Rosa", GameId = "universal", EffectId = "univ_speed_2x", CooldownSeconds = 8 },
+        new GiftRule { MatchType = RuleMatchType.ExactGift, GiftName = "Rosa", GameId = "universal", EffectId = "univ_speed_up", CooldownSeconds = 8 },
         new GiftRule { MatchType = RuleMatchType.ExactGift, GiftName = "Helado", GameId = "universal", EffectId = "univ_slow_50", CooldownSeconds = 8 },
-        new GiftRule { MatchType = RuleMatchType.ExactGift, GiftName = "TikTok", GameId = "universal", EffectId = "univ_speed_2x", CooldownSeconds = 8 },
+        new GiftRule { MatchType = RuleMatchType.ExactGift, GiftName = "TikTok", GameId = "universal", EffectId = "univ_speed_up", CooldownSeconds = 8 },
         new GiftRule { MatchType = RuleMatchType.ExactGift, GiftName = "Perfume", GameId = "universal", EffectId = "univ_invert_dpad", CooldownSeconds = 10 },
         new GiftRule { MatchType = RuleMatchType.ExactGift, GiftName = "Donut", GameId = "universal", EffectId = "univ_force_swap", CooldownSeconds = 12 },
         new GiftRule { MatchType = RuleMatchType.ExactGift, GiftName = "Gorra", GameId = "universal", EffectId = "univ_freeze_player", CooldownSeconds = 10 },

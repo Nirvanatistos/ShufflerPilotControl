@@ -369,7 +369,7 @@ public partial class MainWindow : Window
                 Padding = new Thickness(10, 7, 10, 7),
                 ToolTip = eff.GetDesc(_cfg.Language)
             };
-            btn.Click += (_, _) => ExecuteEffect(eff, "Simulador");
+            btn.Click += (_, _) => TestEffect(eff, "Simulador");
             PanelSimEffectCards.Children.Add(btn);
         }
     }
@@ -412,7 +412,8 @@ public partial class MainWindow : Window
                 Rule = r,
                 CanAdjustEffect = EffectValue(eff, "durationSeconds") != null,
                 TriggerSummary = trigger,
-                EffectSummary = $"{effName} ({r.CooldownSeconds}s CD)"
+                EffectSummary = r.MatchType != RuleMatchType.ChatCommand && EffectValue(eff, "durationSeconds") != null
+                    ? $"{effName} · Acumula" : $"{effName} ({r.CooldownSeconds}s CD)"
             });
         }
     }
@@ -605,24 +606,24 @@ public partial class MainWindow : Window
 
         foreach (var rule in matching)
         {
-            if (!simulated && _ruleCooldowns.TryGetValue(rule.Id, out var until) && DateTime.UtcNow < until)
-                continue;
-
             var eff = FindEffect(rule.EffectId);
             if (eff == null) continue;
+            bool stacks = EffectValue(eff, "durationSeconds") != null;
+            if (!stacks && !simulated && _ruleCooldowns.TryGetValue(rule.Id, out var until) && DateTime.UtcNow < until)
+                continue;
 
-            int times = rule.MultiplyByRepeat ? Math.Clamp(count, 1, 6) : 1;
+            int times = !stacks && rule.MultiplyByRepeat ? Math.Clamp(count, 1, 6) : 1;
             bool sent = false;
             for (int i = 0; i < times; i++)
             {
-                if (!ExecuteEffect(eff, user, rule)) break;
+                if (!ExecuteEffect(eff, user, rule, stacks ? count : 1)) break;
                 sent = true;
             }
 
             if (!sent) continue;
-            if (!simulated) _ruleCooldowns[rule.Id] = DateTime.UtcNow.AddSeconds(Math.Max(0, rule.CooldownSeconds));
+            if (!stacks && !simulated) _ruleCooldowns[rule.Id] = DateTime.UtcNow.AddSeconds(Math.Max(0, rule.CooldownSeconds));
             TxtLatestAlertTitle.Text = $"🎁 {user} donó {giftName} x{count}";
-            TxtLatestAlertEffect.Text = $"⚡ {eff.Icon} {ConfiguredEffectName(eff, rule)}";
+            TxtLatestAlertEffect.Text = $"⚡ {eff.Icon} {ConfiguredEffectName(eff, rule, stacks ? count : 1)}";
         }
     }
 
@@ -670,7 +671,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private bool ExecuteEffect(EffectDefinition eff, string donor, GiftRule? rule = null)
+    private bool ExecuteEffect(EffectDefinition eff, string donor, GiftRule? rule = null, int giftCount = 1)
     {
         var status = _bizhawk.ReadStatus();
         string? error = null;
@@ -681,11 +682,12 @@ public partial class MainWindow : Window
             error = en ? "This type of effect is disabled." : "Este tipo de efecto está desactivado en Inicio.";
         else if (!_bizhawk.IsRunning || status is not { Running: true } || status.SystemId == "NULL")
             error = en ? "Start a game to send effects." : "Inicia un juego para enviar efectos.";
-        var effectName = ConfiguredEffectName(eff, rule);
+        var effectName = ConfiguredEffectName(eff, rule, giftCount);
         var payload = new Dictionary<string, object>(eff.Command)
         {
             ["banner"] = $"{donor}: {effectName}"
         };
+        if (giftCount > 1) payload["giftCount"] = giftCount;
         if (rule?.DurationSeconds is int duration && EffectValue(eff, "durationSeconds") != null)
             payload["durationSeconds"] = Math.Clamp(duration, 1, EffectDurationLimit(eff));
         if (rule?.SpeedPercent is int speed && EffectValue(eff, "percent") != null)
@@ -978,6 +980,7 @@ public partial class MainWindow : Window
     {
         if (_isInitializing) return;
         RefreshGiftPickerOptions();
+        UpdateComboOptions();
     }
 
     private void BtnAddRule_Click(object sender, RoutedEventArgs e)

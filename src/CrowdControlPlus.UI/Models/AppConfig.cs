@@ -62,7 +62,7 @@ public class GiftRule
     public int MaxCoins { get; set; } = 1;
     public string ChatCommand { get; set; } = "!swap";
     public string GameId { get; set; } = "universal"; // "universal" or game id like "snes_smw"
-    public string EffectId { get; set; } = "univ_speed_2x";
+    public string EffectId { get; set; } = "univ_speed_up";
     public int CooldownSeconds { get; set; } = 3;
     public int? DurationSeconds { get; set; }
     public int? SpeedPercent { get; set; }

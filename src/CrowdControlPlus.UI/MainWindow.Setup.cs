@@ -387,7 +387,7 @@ public partial class MainWindow
                     result.Text = "Reanuda la partida antes de probar un efecto.";
                     return;
                 }
-                if (ExecuteEffect(effect, "Prueba rápida"))
+                if (TestEffect(effect, "Prueba rápida"))
                 {
                     dialog.Close();
                     return;

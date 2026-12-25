@@ -1,6 +1,30 @@
 {
-  "currentVersion": "2.2.14",
+  "currentVersion": "2.2.17",
   "versions": [
+    {
+      "version": "2.2.17",
+      "tag": "v2.2.17",
+      "installer": "ShufflerPilotControl-Setup-v2.2.17.exe",
+      "releaseUrl": "https://github.com/Nirvanatistos/ShufflerPilotControl/releases/tag/v2.2.17",
+      "notes": "Aceleración unificada y ajustes de prueba.",
+      "sha256": "625c30eae2b4149266265bcd8722b39a82acf126261f3630a1c9e8c18ec233a8"
+    },
+    {
+      "version": "2.2.16",
+      "tag": "archivo-2.2.15-2.2.16",
+      "installer": "ShufflerPilotControl-Setup-v2.2.16.exe",
+      "releaseUrl": "https://github.com/Nirvanatistos/ShufflerPilotControl/releases/tag/archivo-2.2.15-2.2.16",
+      "notes": "Acumulación de tiempo y flechas de dirección.",
+      "sha256": "fd682a5a808f6c64e9e929a8d49cd29fd66dbb582c8fba51dccdd791e2f52c3d"
+    },
+    {
+      "version": "2.2.15",
+      "tag": "archivo-2.2.15-2.2.16",
+      "installer": "ShufflerPilotControl-Setup-v2.2.15.exe",
+      "releaseUrl": "https://github.com/Nirvanatistos/ShufflerPilotControl/releases/tag/archivo-2.2.15-2.2.16",
+      "notes": "Modo ciego configurable.",
+      "sha256": "522ef48a947064e7adba4b42dd905512be98153531e00971bd4653c1631e61d7"
+    },
     {
       "version": "2.2.14",
       "tag": "v2.2.14",

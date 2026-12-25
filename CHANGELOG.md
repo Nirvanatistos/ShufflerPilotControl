@@ -1,5 +1,20 @@
 # Registro de cambios
 
+## 2.2.17
+
+- «Aumentar velocidad» reúne las cuatro aceleraciones. Ajusta la velocidad (1,05× a 5×) y la duración (1 a 60 segundos) para cada regalo. Las reglas anteriores conservan sus valores.
+- Prueba la combinación que quieras desde Pruebas rápidas o el Simulador sin modificar tus reglas.
+
+## 2.2.16
+
+- Cada regalo suma tiempo automáticamente en las acciones con duración, incluso en reglas existentes y sin espera entre regalos. Las velocidades distintas se aplican en orden. El rebobinado se limita al historial disponible y a 15 segundos.
+- Las acciones instantáneas conservan su espera y la opción xCombo. Los comandos de chat mantienen su espera.
+- Las cuatro direcciones usan flechas del mismo estilo. Las aceleraciones se llaman Velocidad 2×, 3×, 4× y 5×.
+
+## 2.2.15
+
+- «Modo ciego» oculta el juego durante 5 segundos sin detener la partida ni el audio. Ajusta la duración de cada regalo entre 1 y 60 segundos. Los regalos consecutivos suman tiempo y el efecto continúa al cambiar de juego.
+
 ## 2.2.14
 
 - Se retira la recompensa «Vuelo temporal» y se eliminan las reglas que la tenían asignada.

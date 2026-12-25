@@ -398,11 +398,13 @@
                                         </StackPanel>
 
                                         <StackPanel Grid.Row="1" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right">
-                                            <StackPanel Width="65" Margin="0,0,8,0">
+                                            <StackPanel x:Name="RuleCooldownPanel" Width="65" Margin="0,0,8,0">
                                                 <TextBlock Text="Cooldown(s)" FontSize="10" Foreground="{DynamicResource TextMuted}"/>
                                                 <TextBox ToolTip="Segundos que debe esperar esta regla antes de poder activarse otra vez." x:Name="TxtRuleCooldown" Text="3"/>
                                             </StackPanel>
-                                            <CheckBox ToolTip="Permite aplicar la regla por cada regalo que se sume a un combo." x:Name="ChkRuleMultiply" Content="xCombo" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="StackHint" Visibility="Collapsed" Text="Suma tiempo" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                       ToolTip="Cada regalo suma la duración configurada sin espera. El rebobinado depende del historial disponible (máximo 15 s)."/>
+                                            <CheckBox ToolTip="Repite la acción instantánea hasta seis veces por evento, respetando la espera de la regla." x:Name="ChkRuleMultiply" Content="xCombo" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                             <Button ToolTip="Guarda la regla en la lista de regalos y efectos." x:Name="BtnAddRule" Content="➕ Agregar" Style="{StaticResource PrimaryButton}" Click="BtnAddRule_Click"/>
                                         </StackPanel>
                                     </Grid>

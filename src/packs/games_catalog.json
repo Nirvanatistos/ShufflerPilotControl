@@ -3,19 +3,6 @@
   "updatedAt": "2026-12-10",
   "universalEffects": [
     {
-      "id": "univ_speed_4x",
-      "nameEs": "Velocidad 4×",
-      "nameEn": "Speed 4×",
-      "icon": "⚡",
-      "command": {
-        "action": "set_speed",
-        "percent": 400,
-        "durationSeconds": 8
-      },
-      "descEs": "Ejecuta el juego al 400% durante ocho segundos.",
-      "descEn": "Runs the game at 400% for eight seconds."
-    },
-    {
       "id": "univ_rewind_playback",
       "nameEs": "Rebobinar en pantalla",
       "nameEn": "Visible rewind",
@@ -23,19 +10,6 @@
       "command": { "action": "rewind", "durationSeconds": 5 },
       "descEs": "Muestra momentos anteriores en orden inverso hasta llegar al punto elegido.",
       "descEn": "Show earlier moments in reverse until the selected point."
-    },
-    {
-      "id": "univ_speed_5x",
-      "nameEs": "Velocidad 5×",
-      "nameEn": "Speed 5×",
-      "icon": "⚡",
-      "command": {
-        "action": "set_speed",
-        "percent": 500,
-        "durationSeconds": 8
-      },
-      "descEs": "Ejecuta el juego al 500% durante ocho segundos.",
-      "descEn": "Runs the game at 500% for eight seconds."
     },
     {
       "id": "univ_restart",
@@ -53,7 +27,7 @@
       "id": "univ_hold_left",
       "nameEs": "Mantener izquierda",
       "nameEn": "Hold left",
-      "icon": "⬅",
+      "icon": "←",
       "command": {
         "action": "joypad_effect",
         "mode": "hold",
@@ -69,7 +43,7 @@
       "id": "univ_hold_right",
       "nameEs": "Mantener derecha",
       "nameEn": "Hold right",
-      "icon": "➡",
+      "icon": "→",
       "command": {
         "action": "joypad_effect",
         "mode": "hold",
@@ -85,7 +59,7 @@
       "id": "univ_hold_up",
       "nameEs": "Mantener arriba",
       "nameEn": "Hold up",
-      "icon": "⬆",
+      "icon": "↑",
       "command": {
         "action": "joypad_effect",
         "mode": "hold",
@@ -101,7 +75,7 @@
       "id": "univ_hold_down",
       "nameEs": "Mantener abajo",
       "nameEn": "Hold down",
-      "icon": "⬇",
+      "icon": "↓",
       "command": {
         "action": "joypad_effect",
         "mode": "hold",
@@ -114,12 +88,12 @@
       "descEn": "Holds the D-pad down for three seconds."
     },
     {
-      "id": "univ_speed_2x",
+      "id": "univ_speed_up",
       "category": "universal",
-      "nameEs": "Turbo 2x (10s)",
-      "nameEn": "2x Speed (10s)",
-      "descEs": "Acelera el emulador al 200% durante 10 segundos.",
-      "descEn": "Accelerates the emulator to 200% for 10 seconds.",
+      "nameEs": "Aumentar velocidad",
+      "nameEn": "Increase speed",
+      "descEs": "Elige entre 1,05× y 5× durante 1 a 60 segundos por regalo. Por defecto, 2× durante 10 segundos.",
+      "descEn": "Choose 1.05× to 5× for 1 to 60 seconds per gift. Defaults to 2× for 10 seconds.",
       "icon": "⚡",
       "recommendedGift": "Rosa",
       "recommendedCoins": 1,
@@ -127,22 +101,6 @@
         "action": "set_speed",
         "percent": 200,
         "durationSeconds": 10
-      }
-    },
-    {
-      "id": "univ_speed_3x",
-      "category": "universal",
-      "nameEs": "Hiper Velocidad 3x (8s)",
-      "nameEn": "Hyper Speed 3x (8s)",
-      "descEs": "Acelera el emulador al 300% durante 8 segundos.",
-      "descEn": "Accelerates the emulator to 300% for 8 seconds.",
-      "icon": "🚀",
-      "recommendedGift": "Corazón",
-      "recommendedCoins": 5,
-      "command": {
-        "action": "set_speed",
-        "percent": 300,
-        "durationSeconds": 8
       }
     },
     {
@@ -206,6 +164,20 @@
         "action": "freeze_player",
         "durationSeconds": 4,
         "label": "Controles Congelados"
+      }
+    },
+    {
+      "id": "univ_blind_mode",
+      "category": "universal",
+      "nameEs": "Modo ciego (5s)",
+      "nameEn": "Blind mode (5s)",
+      "descEs": "Oculta la imagen sin detener el juego, el sonido ni los controles. Los regalos consecutivos suman tiempo.",
+      "descEn": "Blacks out the picture while gameplay, sound and controls continue. Consecutive gifts add time.",
+      "icon": "🙈",
+      "command": {
+        "action": "blind_mode",
+        "durationSeconds": 5,
+        "label": "Modo ciego"
       }
     },
     {

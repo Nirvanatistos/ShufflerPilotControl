@@ -168,6 +168,7 @@ local command_detail = ''
 local goal_key_down = false
 local osd_alerts = {}
 local timed_effects = {}
+local blind_remaining, blind_tick = 0, nil
 local loading_game = false
 local block_start_once = false
 local frame_buttons = {}
@@ -217,6 +218,7 @@ local function write_status()
 	local active_names = {}
 	if speed_until then table.insert(active_names, string.format('Speed %d%%', current_speed)) end
 	if rewind_target then table.insert(active_names, 'Rebobinando') end
+	if blind_remaining > 0 then table.insert(active_names, 'Modo ciego') end
 	for _, eff in ipairs(timed_effects) do
 		table.insert(active_names, eff.label or eff.kind)
 	end
@@ -343,11 +345,12 @@ end
 
 function plugin.during_game_change(action, ...)
 	if loading_game then return action(...) end
-	local started = os.time()
+	local started = os.clock()
 	loading_game = true
 	local result = table.pack(pcall(action, ...))
 	loading_game = false
-	local elapsed = math.max(0, os.time() - started)
+	blind_tick = nil
+	local elapsed = math.max(0, os.clock() - started)
 	if speed_until then speed_until = speed_until + elapsed end
 	if is_rom_loaded() then reapply_effects() end
 	write_status()
@@ -356,7 +359,7 @@ function plugin.during_game_change(action, ...)
 end
 
 local portable_actions = {
-	set_speed = true, freeze_player = true, joypad_effect = true,
+	blind_mode = true, set_speed = true, freeze_player = true, joypad_effect = true,
 	pause_toggle = true,
 	force_swap = true, osd_alert = true, restart_current_game = true
 }
@@ -396,19 +399,38 @@ local function update_rewind()
 	if #rewind_states > 16 then memorysavestate.removestate(table.remove(rewind_states, 1).id) end
 end
 
+local function reward_seconds(cmd, default, limit)
+	local count = math.max(1, math.floor(tonumber(cmd.giftCount) or 1))
+	local seconds = math.max(1, math.min(limit or 60, tonumber(cmd.durationSeconds) or default))
+	return seconds * count
+end
+
+local function add_input_effect(effect)
+	for _, active in ipairs(timed_effects) do
+		if active.mode == effect.mode and table.concat(active.buttons, ',') == table.concat(effect.buttons, ',') then
+			active.frames_left = active.frames_left + effect.frames_left
+			return
+		end
+	end
+	table.insert(timed_effects, effect)
+end
+
+local rewind_origin, rewind_seconds
 local function start_rewind(cmd)
 	if not rewind_supported then error('El núcleo actual no admite rebobinado.', 0) end
-	if rewind_target then error('Ya hay un rebobinado en curso.', 0) end
-	local seconds = math.max(1, math.min(15, tonumber(cmd.durationSeconds) or 5))
-	local frame = emu.framecount()
-	local target = frame - seconds * 60
+	if not rewind_target then
+		rewind_origin, rewind_seconds = emu.framecount(), 0
+		rewind_next_frame = frame_counter
+	end
+	rewind_seconds = math.min(15, rewind_seconds + reward_seconds(cmd, 5, 15))
+	local frame = rewind_origin
+	local target = frame - rewind_seconds * 60
 	local index = #rewind_states
 	while index > 1 and rewind_states[index].frame > target do index = index - 1 end
 	if index == 0 then error('Aún no hay historial para rebobinar. Juega unos segundos.', 0) end
 	local state = rewind_states[index]
 	command_detail = string.format('Retroceso de %.1f s', (frame - state.frame) / 60)
 	rewind_target = index
-	rewind_next_frame = frame_counter
 	block_start_once = true
 end
 
@@ -422,12 +444,20 @@ local function handle_command(cmd)
 	if act == 'set_speed' then
 		if not is_rom_loaded() then error('No hay un juego cargado.', 0) end
 		local pct = math.max(10, math.min(500, tonumber(cmd.percent) or 100))
-		local dur = math.min(60, tonumber(cmd.durationSeconds) or 10)
+		local dur = reward_seconds(cmd, 10)
 		if pct == 100 then
 			pending_speeds = {}
 			speed_until = nil
 			set_speed(100)
+		elseif speed_until and #pending_speeds == 0 and current_speed == pct then
+			speed_until = speed_until + dur
 		elseif speed_until then
+			local tail = pending_speeds[#pending_speeds]
+			if tail and tail.percent == pct then
+				tail.duration = tail.duration + dur
+				command_detail = string.format('En cola · %d%%', pct)
+				return
+			end
 			table.insert(pending_speeds, {
 				percent = pct, duration = math.max(1, math.ceil(dur)),
 				banner = cmd.banner, color = tonumber(cmd.color)
@@ -436,7 +466,7 @@ local function handle_command(cmd)
 			return
 		else
 			set_speed(pct)
-			speed_until = os.time() + math.max(1, math.ceil(dur))
+			speed_until = os.clock() + math.max(1, math.ceil(dur))
 		end
 		command_detail = string.format('%d%%', pct)
 	elseif act == 'restart_current_game' then
@@ -455,9 +485,13 @@ local function handle_command(cmd)
 		command_detail = 'Reinicio del juego actual'
 	elseif act == 'rewind' then
 		start_rewind(cmd)
+	elseif act == 'blind_mode' then
+		local seconds = reward_seconds(cmd, 5)
+		if blind_remaining <= 0 then blind_tick = nil end
+		blind_remaining = blind_remaining + seconds
 	elseif act == 'freeze_player' then
-		local dur = math.max(1, math.min(60, tonumber(cmd.durationSeconds) or 4))
-		table.insert(timed_effects, {
+		local dur = reward_seconds(cmd, 4)
+		add_input_effect({
 			kind = 'joypad',
 			label = cmd.label or 'Freeze Player',
 			mode = 'disable_buttons',
@@ -492,8 +526,8 @@ local function handle_command(cmd)
 			if update_next_swap_time then update_next_swap_time() end
 		end
 	elseif act == 'joypad_effect' then
-		local dur = math.max(1, math.min(60, tonumber(cmd.durationSeconds) or 8))
-		table.insert(timed_effects, {
+		local dur = reward_seconds(cmd, 8)
+		add_input_effect({
 			kind = 'joypad',
 			label = cmd.label or ('Input: ' .. (cmd.mode or 'hold')),
 			mode = cmd.mode or 'hold',
@@ -555,10 +589,10 @@ local function process_inbox()
 end
 
 local function update_speed_timer()
-	if not speed_until or os.time() < speed_until then return false end
+	if not speed_until or os.clock() < speed_until then return false end
 	local next_speed = table.remove(pending_speeds, 1)
 	set_speed(next_speed and next_speed.percent or 100)
-	speed_until = next_speed and os.time() + next_speed.duration or nil
+	speed_until = next_speed and os.clock() + next_speed.duration or nil
 	if next_speed and next_speed.banner and next_speed.banner ~= '' then
 		add_osd(next_speed.banner, next_speed.color, 210)
 	end
@@ -574,6 +608,7 @@ local function adjust_swap_clock()
 end
 
 function plugin.poll_paused()
+	blind_tick = nil
 	if loading_game then return end
 	plugin.poll_save_request()
 	plugin.sync_session_pause()
@@ -594,7 +629,7 @@ end
 
 function plugin.apply_reward_input()
 	if not is_rom_loaded() then return end
-	local blocked = block_start_once or speed_until ~= nil or rewind_target ~= nil or #timed_effects > 0
+	local blocked = blind_remaining > 0 or block_start_once or speed_until ~= nil or rewind_target ~= nil or #timed_effects > 0
 	if blocked then frame_buttons.Start = false end
 	local overrides = next(frame_buttons) ~= nil
 	if overrides or reward_overrides_applied then
@@ -760,6 +795,15 @@ local function draw_controller(corner, top)
 	end
 end
 
+-- Windows Lua uses elapsed milliseconds for os.clock, independent of core FPS and turbo.
+local function update_blind_timer()
+	if blind_remaining <= 0 then return end
+	local now = os.clock()
+	if blind_tick then blind_remaining = math.max(0, blind_remaining - math.max(0, now - blind_tick)) end
+	blind_tick = now
+	if blind_remaining <= 0 then gui.clearGraphics('client') end
+end
+
 local function draw_osd(settings)
 	local show_alerts = not settings or settings.show_osd ~= false
 	local seconds = countdown_second()
@@ -815,6 +859,7 @@ function plugin.on_game_load(data, settings)
 end
 
 function plugin.on_frame(data, settings)
+	if stream_paused then blind_tick = nil end
 	if loading_game then return end
 	frame_counter = frame_counter + 1
 	local ok, buttons = pcall(joypad.getimmediate, player_port(emu.getsystemid()))
@@ -826,7 +871,7 @@ function plugin.on_frame(data, settings)
 	plugin.sync_session_pause()
 	if stream_paused then return end
 	process_inbox()
-	if client.ispaused() then return end
+	if client.ispaused() then blind_tick = nil; return end
 	update_speed_timer()
 	update_rewind()
 	if rewind_target then
@@ -842,7 +887,12 @@ function plugin.on_frame(data, settings)
 	end
 	goal_key_down = goal
 	update_timed_effects()
+	update_blind_timer()
 	draw_osd(settings)
+	if blind_remaining > 0 then
+		gui.use_surface('client')
+		gui.drawBox(0, 0, client.screenwidth(), client.screenheight(), 0xFF000000, 0xFF000000)
+	end
 
 	if (frame_counter % 15) == 0 then
 		write_status()
