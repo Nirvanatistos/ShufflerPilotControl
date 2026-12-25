@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 2.2.14
+
+- Se retira la recompensa «Vuelo temporal» y se eliminan las reglas que la tenían asignada.
+
 ## 2.2.13
 
 - Se retiran las recompensas «Silenciar juego», «Pausar 3 segundos» y «Spam de botones A/B» junto con sus asignaciones.

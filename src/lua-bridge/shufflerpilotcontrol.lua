@@ -168,8 +168,6 @@ local command_detail = ''
 local goal_key_down = false
 local osd_alerts = {}
 local timed_effects = {}
-local flight_frames
-local mario_world_usa = '6B47BB75D16514B6A476AA0C73A683A2A4C18765'
 local loading_game = false
 local block_start_once = false
 local frame_buttons = {}
@@ -219,7 +217,6 @@ local function write_status()
 	local active_names = {}
 	if speed_until then table.insert(active_names, string.format('Speed %d%%', current_speed)) end
 	if rewind_target then table.insert(active_names, 'Rebobinando') end
-	if flight_frames then table.insert(active_names, 'Vuelo temporal') end
 	for _, eff in ipairs(timed_effects) do
 		table.insert(active_names, eff.label or eff.kind)
 	end
@@ -415,14 +412,6 @@ local function start_rewind(cmd)
 	block_start_once = true
 end
 
-local function mario_can_fly()
-	-- SMW game mode, forced player animation, sprite lock and pause flag.
-	return mainmemory.read_u8(0x0100) == 0x14
-		and mainmemory.read_u8(0x0071) == 0
-		and mainmemory.read_u8(0x009D) == 0
-		and mainmemory.read_u8(0x13D4) == 0
-end
-
 local function handle_command(cmd)
 	if type(cmd) ~= 'table' or not cmd.action then return end
 	if cmd.rom_hash and not portable_actions[cmd.action] and (not is_rom_loaded() or gameinfo.getromhash() ~= cmd.rom_hash) then
@@ -454,7 +443,6 @@ local function handle_command(cmd)
 		if not is_rom_loaded() then error('No hay un juego cargado.', 0) end
 		-- Keep a recoverable state in the shuffler's usual backup rotation.
 		save_current_game()
-		flight_frames = nil
 		clear_rewind_history()
 		local hash = gameinfo.getromhash()
 		plugin.during_game_change(client.reboot_core)
@@ -467,13 +455,6 @@ local function handle_command(cmd)
 		command_detail = 'Reinicio del juego actual'
 	elseif act == 'rewind' then
 		start_rewind(cmd)
-	elseif act == 'fly' then
-		if not is_rom_loaded() or gameinfo.getromhash() ~= mario_world_usa then
-			error('El vuelo está disponible en Super Mario World (USA).', 0)
-		end
-		if not mario_can_fly() then error('Entra en un nivel jugable de Super Mario World para volar.', 0) end
-		local duration = math.max(1, math.min(60, tonumber(cmd.durationSeconds) or 8))
-		flight_frames = (flight_frames or 0) + duration * 60
 	elseif act == 'freeze_player' then
 		local dur = math.max(1, math.min(60, tonumber(cmd.durationSeconds) or 4))
 		table.insert(timed_effects, {
@@ -613,7 +594,7 @@ end
 
 function plugin.apply_reward_input()
 	if not is_rom_loaded() then return end
-	local blocked = block_start_once or speed_until ~= nil or flight_frames ~= nil or rewind_target ~= nil or #timed_effects > 0
+	local blocked = block_start_once or speed_until ~= nil or rewind_target ~= nil or #timed_effects > 0
 	if blocked then frame_buttons.Start = false end
 	local overrides = next(frame_buttons) ~= nil
 	if overrides or reward_overrides_applied then
@@ -625,26 +606,6 @@ function plugin.apply_reward_input()
 end
 
 local function update_timed_effects()
-	if flight_frames then
-		flight_frames = flight_frames - 100 / current_speed
-		if not rewind_target and mario_can_fly() then
-			local y = mainmemory.read_u16_le(0x0096)
-			local screen_y = (y - mainmemory.read_u16_le(0x001C) + 32768) % 65536 - 32768
-			local down = joypad.getimmediate(1).Down == true
-			local lift = 0
-			if down and screen_y < 176 then
-				lift = 6144
-			elseif not down and screen_y > 72 and y > 24 then
-				lift = -8192
-			end
-			mainmemory.write_s16_le(0x007C, lift)
-			if lift < 0 and mainmemory.read_u8(0x0072) == 0 then mainmemory.write_u8(0x0072, 11) end
-		end
-		if flight_frames <= 0 then
-			flight_frames = nil
-			block_start_once = true
-		end
-	end
 	for i = #timed_effects, 1, -1 do
 		local eff = timed_effects[i]
 		eff.frames_left = eff.frames_left - 100 / current_speed
@@ -844,7 +805,6 @@ function plugin.on_setup(data, settings)
 end
 
 function plugin.on_game_load(data, settings)
-	flight_frames = nil
 	clear_rewind_history()
 	rewind_supported = true
 	last_player_button = ''

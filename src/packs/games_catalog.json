@@ -16,15 +16,6 @@
       "descEn": "Runs the game at 400% for eight seconds."
     },
     {
-      "id": "univ_flight",
-      "nameEs": "Vuelo temporal · Super Mario World (USA)",
-      "nameEn": "Temporary flight · Super Mario World (USA)",
-      "icon": "🪽",
-      "command": { "action": "fly", "durationSeconds": 8 },
-      "descEs": "Eleva a Mario durante el tiempo configurado en un nivel de Super Mario World (USA). Usa abajo para descender.",
-      "descEn": "Lift Mario for the configured duration in a level of Super Mario World (USA). Hold Down to descend."
-    },
-    {
       "id": "univ_rewind_playback",
       "nameEs": "Rebobinar en pantalla",
       "nameEn": "Visible rewind",
