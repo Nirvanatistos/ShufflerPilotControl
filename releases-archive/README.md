@@ -4,6 +4,7 @@ Los instaladores públicos de ShufflerPilotControl se conservan como archivos ad
 
 | Versión | Instalador |
 |---|---|
+| 2.2.13 | [ShufflerPilotControl-Setup-v2.2.13.exe](https://github.com/Nirvanatistos/ShufflerPilotControl/releases/download/v2.2.13/ShufflerPilotControl-Setup-v2.2.13.exe) |
 | 2.2.12 | [ShufflerPilotControl-Setup-v2.2.12.exe](https://github.com/Nirvanatistos/ShufflerPilotControl/releases/download/v2.2.12/ShufflerPilotControl-Setup-v2.2.12.exe) |
 | 2.2.11 | [ShufflerPilotControl-Setup-v2.2.11.exe](https://github.com/Nirvanatistos/ShufflerPilotControl/releases/download/v2.2.11/ShufflerPilotControl-Setup-v2.2.11.exe) |
 | 2.2.10 | [ShufflerPilotControl-Setup-v2.2.10.exe](https://github.com/Nirvanatistos/ShufflerPilotControl/releases/download/v2.2.10/ShufflerPilotControl-Setup-v2.2.10.exe) |

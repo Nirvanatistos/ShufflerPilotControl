@@ -55,7 +55,8 @@ public class ConfigStore
             var json = File.ReadAllText(ConfigFile, Encoding.UTF8);
             var cfg = JsonSerializer.Deserialize<AppConfig>(json, JsonOpts) ?? CreateDefaultConfig();
             cfg.ExcludedGames = new HashSet<string>(cfg.ExcludedGames, StringComparer.OrdinalIgnoreCase);
-            cfg.GiftRules.RemoveAll(rule => rule.GameId != "universal");
+            cfg.GiftRules.RemoveAll(rule => rule.GameId != "universal" ||
+                rule.EffectId is "univ_mute_audio" or "univ_pause" or "univ_spam_jump");
             foreach (var rule in cfg.GiftRules.Where(rule => rule.EffectId == "univ_rewind_jump"))
                 rule.EffectId = "univ_rewind_playback";
             cfg.Shuffler.EnabledPlugins.RemoveAll(plugin => plugin == "crowdcontrolplus");
@@ -117,7 +118,6 @@ public class ConfigStore
     {
         new GiftRule { MatchType = RuleMatchType.ExactGift, GiftName = "Rosa", GameId = "universal", EffectId = "univ_speed_2x", CooldownSeconds = 8 },
         new GiftRule { MatchType = RuleMatchType.ExactGift, GiftName = "Helado", GameId = "universal", EffectId = "univ_slow_50", CooldownSeconds = 8 },
-        new GiftRule { MatchType = RuleMatchType.ExactGift, GiftName = "GG", GameId = "universal", EffectId = "univ_spam_jump", CooldownSeconds = 6 },
         new GiftRule { MatchType = RuleMatchType.ExactGift, GiftName = "TikTok", GameId = "universal", EffectId = "univ_speed_2x", CooldownSeconds = 8 },
         new GiftRule { MatchType = RuleMatchType.ExactGift, GiftName = "Perfume", GameId = "universal", EffectId = "univ_invert_dpad", CooldownSeconds = 10 },
         new GiftRule { MatchType = RuleMatchType.ExactGift, GiftName = "Donut", GameId = "universal", EffectId = "univ_force_swap", CooldownSeconds = 12 },

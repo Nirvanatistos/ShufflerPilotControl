@@ -165,11 +165,11 @@ local pending_speeds = {}
 local last_player_button = ''
 local stream_paused = false
 local command_detail = ''
-local paused_until
 local goal_key_down = false
 local osd_alerts = {}
 local timed_effects = {}
-local audio_before_mute
+local flight_frames
+local mario_world_usa = '6B47BB75D16514B6A476AA0C73A683A2A4C18765'
 local loading_game = false
 local block_start_once = false
 local frame_buttons = {}
@@ -219,6 +219,7 @@ local function write_status()
 	local active_names = {}
 	if speed_until then table.insert(active_names, string.format('Speed %d%%', current_speed)) end
 	if rewind_target then table.insert(active_names, 'Rebobinando') end
+	if flight_frames then table.insert(active_names, 'Vuelo temporal') end
 	for _, eff in ipairs(timed_effects) do
 		table.insert(active_names, eff.label or eff.kind)
 	end
@@ -281,7 +282,7 @@ function plugin.sync_session_pause()
 	if marker then marker:close() end
 	if requested == stream_paused then return end
 	stream_paused = requested
-	if requested or paused_until then client.pause() else client.unpause() end
+	if requested then client.pause() else client.unpause() end
 	write_status()
 end
 
@@ -341,20 +342,16 @@ end
 
 local function reapply_effects()
 	if current_speed ~= 100 then set_speed(current_speed) end
-	if audio_before_mute ~= nil then client.SetSoundOn(false) end
-	if paused_until and not stream_paused then client.pause() end
 end
 
 function plugin.during_game_change(action, ...)
 	if loading_game then return action(...) end
 	local started = os.time()
 	loading_game = true
-	if paused_until and not stream_paused then client.unpause() end
 	local result = table.pack(pcall(action, ...))
 	loading_game = false
 	local elapsed = math.max(0, os.time() - started)
 	if speed_until then speed_until = speed_until + elapsed end
-	if paused_until then paused_until = paused_until + elapsed end
 	if is_rom_loaded() then reapply_effects() end
 	write_status()
 	if not result[1] then error(result[2], 0) end
@@ -363,7 +360,7 @@ end
 
 local portable_actions = {
 	set_speed = true, freeze_player = true, joypad_effect = true,
-	audio_mute = true, pause_for = true, pause_toggle = true,
+	pause_toggle = true,
 	force_swap = true, osd_alert = true, restart_current_game = true
 }
 
@@ -418,6 +415,14 @@ local function start_rewind(cmd)
 	block_start_once = true
 end
 
+local function mario_can_fly()
+	-- SMW game mode, forced player animation, sprite lock and pause flag.
+	return mainmemory.read_u8(0x0100) == 0x14
+		and mainmemory.read_u8(0x0071) == 0
+		and mainmemory.read_u8(0x009D) == 0
+		and mainmemory.read_u8(0x13D4) == 0
+end
+
 local function handle_command(cmd)
 	if type(cmd) ~= 'table' or not cmd.action then return end
 	if cmd.rom_hash and not portable_actions[cmd.action] and (not is_rom_loaded() or gameinfo.getromhash() ~= cmd.rom_hash) then
@@ -449,6 +454,7 @@ local function handle_command(cmd)
 		if not is_rom_loaded() then error('No hay un juego cargado.', 0) end
 		-- Keep a recoverable state in the shuffler's usual backup rotation.
 		save_current_game()
+		flight_frames = nil
 		clear_rewind_history()
 		local hash = gameinfo.getromhash()
 		plugin.during_game_change(client.reboot_core)
@@ -461,6 +467,13 @@ local function handle_command(cmd)
 		command_detail = 'Reinicio del juego actual'
 	elseif act == 'rewind' then
 		start_rewind(cmd)
+	elseif act == 'fly' then
+		if not is_rom_loaded() or gameinfo.getromhash() ~= mario_world_usa then
+			error('El vuelo está disponible en Super Mario World (USA).', 0)
+		end
+		if not mario_can_fly() then error('Entra en un nivel jugable de Super Mario World para volar.', 0) end
+		local duration = math.max(1, math.min(60, tonumber(cmd.durationSeconds) or 8))
+		flight_frames = (flight_frames or 0) + duration * 60
 	elseif act == 'freeze_player' then
 		local dur = math.max(1, math.min(60, tonumber(cmd.durationSeconds) or 4))
 		table.insert(timed_effects, {
@@ -471,11 +484,7 @@ local function handle_command(cmd)
 			frames_left = math.floor(dur * 60)
 		})
 	elseif act == 'pause_toggle' then
-		paused_until = nil
 		client.togglepause()
-	elseif act == 'pause_for' then
-		paused_until = os.time() + math.max(1, math.min(60, tonumber(cmd.durationSeconds) or 3))
-		client.pause()
 	elseif act == 'force_swap' then
 		block_start_once = true
 		if cmd.target_game and cmd.target_game ~= '' and swap_game then
@@ -505,18 +514,9 @@ local function handle_command(cmd)
 		local dur = math.max(1, math.min(60, tonumber(cmd.durationSeconds) or 8))
 		table.insert(timed_effects, {
 			kind = 'joypad',
-			label = cmd.label or ('Input: ' .. (cmd.mode or 'spam')),
-			mode = cmd.mode or 'spam',
+			label = cmd.label or ('Input: ' .. (cmd.mode or 'hold')),
+			mode = cmd.mode or 'hold',
 			buttons = cmd.buttons or { 'A', 'B' },
-			frames_left = math.floor(dur * 60)
-		})
-	elseif act == 'audio_mute' then
-		local dur = math.max(1, math.min(60, tonumber(cmd.durationSeconds) or 10))
-		if audio_before_mute == nil then audio_before_mute = client.GetSoundOn() end
-		client.SetSoundOn(false)
-		table.insert(timed_effects, {
-			kind = 'restore_audio',
-			label = 'Muted',
 			frames_left = math.floor(dur * 60)
 		})
 	elseif act == 'savestate_troll' then
@@ -598,15 +598,7 @@ function plugin.poll_paused()
 	plugin.sync_session_pause()
 	if stream_paused then return end
 	process_inbox()
-	local speed_reset = update_speed_timer()
-	if paused_until and os.time() >= paused_until then
-		paused_until = nil
-		block_start_once = true
-		client.unpause()
-		write_status()
-	elseif speed_reset then
-		write_status()
-	end
+	if update_speed_timer() then write_status() end
 end
 
 local n64_directions = {Up = 'DPad U', Down = 'DPad D', Left = 'DPad L', Right = 'DPad R'}
@@ -621,7 +613,7 @@ end
 
 function plugin.apply_reward_input()
 	if not is_rom_loaded() then return end
-	local blocked = block_start_once or speed_until ~= nil or paused_until ~= nil or rewind_target ~= nil or #timed_effects > 0
+	local blocked = block_start_once or speed_until ~= nil or flight_frames ~= nil or rewind_target ~= nil or #timed_effects > 0
 	if blocked then frame_buttons.Start = false end
 	local overrides = next(frame_buttons) ~= nil
 	if overrides or reward_overrides_applied then
@@ -633,6 +625,26 @@ function plugin.apply_reward_input()
 end
 
 local function update_timed_effects()
+	if flight_frames then
+		flight_frames = flight_frames - 100 / current_speed
+		if not rewind_target and mario_can_fly() then
+			local y = mainmemory.read_u16_le(0x0096)
+			local screen_y = (y - mainmemory.read_u16_le(0x001C) + 32768) % 65536 - 32768
+			local down = joypad.getimmediate(1).Down == true
+			local lift = 0
+			if down and screen_y < 176 then
+				lift = 6144
+			elseif not down and screen_y > 72 and y > 24 then
+				lift = -8192
+			end
+			mainmemory.write_s16_le(0x007C, lift)
+			if lift < 0 and mainmemory.read_u8(0x0072) == 0 then mainmemory.write_u8(0x0072, 11) end
+		end
+		if flight_frames <= 0 then
+			flight_frames = nil
+			block_start_once = true
+		end
+	end
 	for i = #timed_effects, 1, -1 do
 		local eff = timed_effects[i]
 		eff.frames_left = eff.frames_left - 100 / current_speed
@@ -645,11 +657,7 @@ local function update_timed_effects()
 			local function button_name(name)
 				return directions and directions[name] or name
 			end
-			if eff.mode == 'spam' then
-				if (frame_counter % 6) < 3 then
-					for _, b in ipairs(eff.buttons) do out[button_name(b)] = true end
-				end
-			elseif eff.mode == 'hold' then
+			if eff.mode == 'hold' then
 				for _, b in ipairs(eff.buttons) do out[button_name(b)] = true end
 			elseif eff.mode == 'invert_dpad' then
 				local cur = joypad.getimmediate(port)
@@ -671,25 +679,10 @@ local function update_timed_effects()
 			end
 		end
 
-		local expired = eff.frames_left <= 0
-		if eff.kind == 'unpause' and eff.real_time_until and os.clock() >= eff.real_time_until then
-			expired = true
-		end
-
-		if expired then
+		if eff.frames_left <= 0 then
 			block_start_once = true
-			if eff.kind == 'unpause' then
-				client.unpause()
-			end
 			table.remove(timed_effects, i)
 		end
-	end
-	if audio_before_mute ~= nil then
-		for _, eff in ipairs(timed_effects) do
-			if eff.kind == 'restore_audio' then return end
-		end
-		client.SetSoundOn(audio_before_mute)
-		audio_before_mute = nil
 	end
 end
 
@@ -851,6 +844,7 @@ function plugin.on_setup(data, settings)
 end
 
 function plugin.on_game_load(data, settings)
+	flight_frames = nil
 	clear_rewind_history()
 	rewind_supported = true
 	last_player_button = ''

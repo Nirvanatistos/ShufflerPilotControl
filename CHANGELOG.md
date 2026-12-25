@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 2.2.13
+
+- Se retiran las recompensas «Silenciar juego», «Pausar 3 segundos» y «Spam de botones A/B» junto con sus asignaciones.
+- «Vuelo temporal» permite elevar a Mario en un nivel de Super Mario World (USA). La duración se ajusta por regalo y el efecto permite bajar con la cruceta.
+
 ## 2.2.12
 
 - En Apariencia y mandos, el desplegable para colocar u ocultar el mando tiene la etiqueta «Mando en pantalla».

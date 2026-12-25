@@ -1,6 +1,13 @@
 {
-  "currentVersion": "2.2.12",
+  "currentVersion": "2.2.13",
   "versions": [
+    {
+      "version": "2.2.13",
+      "tag": "v2.2.13",
+      "installer": "ShufflerPilotControl-Setup-v2.2.13.exe",
+      "releaseUrl": "https://github.com/Nirvanatistos/ShufflerPilotControl/releases/tag/v2.2.13",
+      "notes": "Vuelo temporal en Super Mario World (USA) y retirada de tres recompensas."
+    },
     {
       "version": "2.2.12",
       "tag": "v2.2.12",

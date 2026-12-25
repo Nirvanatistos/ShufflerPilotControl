@@ -16,6 +16,15 @@
       "descEn": "Runs the game at 400% for eight seconds."
     },
     {
+      "id": "univ_flight",
+      "nameEs": "Vuelo temporal · Super Mario World (USA)",
+      "nameEn": "Temporary flight · Super Mario World (USA)",
+      "icon": "🪽",
+      "command": { "action": "fly", "durationSeconds": 8 },
+      "descEs": "Eleva a Mario durante el tiempo configurado en un nivel de Super Mario World (USA). Usa abajo para descender.",
+      "descEn": "Lift Mario for the configured duration in a level of Super Mario World (USA). Hold Down to descend."
+    },
+    {
       "id": "univ_rewind_playback",
       "nameEs": "Rebobinar en pantalla",
       "nameEn": "Visible rewind",
@@ -36,18 +45,6 @@
       },
       "descEs": "Ejecuta el juego al 500% durante ocho segundos.",
       "descEn": "Runs the game at 500% for eight seconds."
-    },
-    {
-      "id": "univ_pause",
-      "nameEs": "Pausar 3 segundos",
-      "nameEn": "Pause for 3 seconds",
-      "icon": "⏸",
-      "command": {
-        "action": "pause_for",
-        "durationSeconds": 3
-      },
-      "descEs": "Pausa el emulador y reanuda el juego tras tres segundos.",
-      "descEn": "Pauses the emulator and resumes the game after three seconds."
     },
     {
       "id": "univ_restart",
@@ -205,27 +202,6 @@
       }
     },
     {
-      "id": "univ_spam_jump",
-      "category": "universal",
-      "nameEs": "Spam de Botones A/B (8s)",
-      "nameEn": "Button Mash A/B (8s)",
-      "descEs": "Presiona repetidamente A y B sin control durante 8 segundos.",
-      "descEn": "Repeatedly mashes A and B buttons for 8 seconds.",
-      "icon": "🎮",
-      "recommendedGift": "GG",
-      "recommendedCoins": 1,
-      "command": {
-        "action": "joypad_effect",
-        "mode": "spam",
-        "buttons": [
-          "A",
-          "B"
-        ],
-        "durationSeconds": 8,
-        "label": "Spam A/B"
-      }
-    },
-    {
       "id": "univ_freeze_player",
       "category": "universal",
       "nameEs": "Congelar Controles (4s)",
@@ -265,21 +241,6 @@
         ],
         "durationSeconds": 8,
         "label": "Caos"
-      }
-    },
-    {
-      "id": "univ_mute_audio",
-      "category": "universal",
-      "nameEs": "Silenciar Juego (12s)",
-      "nameEn": "Mute Audio (12s)",
-      "descEs": "Silencia el audio del emulador por 12 segundos.",
-      "descEn": "Mutes emulator audio for 12 seconds.",
-      "icon": "🔇",
-      "recommendedGift": "TikTok",
-      "recommendedCoins": 1,
-      "command": {
-        "action": "audio_mute",
-        "durationSeconds": 12
       }
     },
     {
